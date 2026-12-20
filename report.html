@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sample Assessment Report — SentinelID</title>
+<style>
+:root{
+  --bg:#0a1628; --panel:#0d1f33; --panel-2:#10263f; --line:#1c3550;
+  --text:#e8f0f8; --text-2:#b6c6d8; --muted:#7d92a8;
+  --accent:#29d5c3; --red:#e05555; --amber:#e8a13c; --green:#3ecf8e;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6;}
+.container{max-width:880px; margin:0 auto; padding:0 24px;}
+/* header */
+.site-header{border-bottom:1px solid var(--line); padding:16px 0; background:var(--bg);}
+.header-row{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+.toolbar{display:flex; gap:12px; align-items:center;}
+.btn{display:inline-block; padding:10px 18px; border-radius:10px; font-weight:600; font-size:14px; text-decoration:none; cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--text);}
+.btn-primary{background:var(--accent); color:#04222e; border-color:var(--accent);}
+.btn:hover{filter:brightness(1.1)}
+.sample-tag{display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; letter-spacing:1.2px; font-weight:700; background:rgba(232,161,60,.15); color:var(--amber); border:1px solid rgba(232,161,60,.4);}
+/* report */
+.report{margin:40px auto 64px;}
+.report-sheet{background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden;}
+.report-cover{padding:36px 36px 28px; border-bottom:1px solid var(--line);}
+.cover-top{display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; align-items:flex-start;}
+.cover-meta{font-size:12.5px; letter-spacing:1.2px; color:var(--muted);}
+.cover-title{font-size:28px; font-weight:700; margin-top:8px;}
+.cover-sub{color:var(--text-2); font-size:15px; margin-top:6px;}
+.score-card{display:flex; align-items:center; gap:20px;}
+.score-num{font-size:46px; font-weight:800; line-height:1;}
+.score-of{color:var(--muted); font-size:14px;}
+.band{display:inline-block; padding:3px 12px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:1px; background:rgba(232,161,60,.15); color:var(--amber); border:1px solid rgba(232,161,60,.4);}
+.report-section{padding:26px 36px; border-bottom:1px solid var(--line);}
+.report-section h2{font-size:16px; letter-spacing:1.4px; text-transform:uppercase; color:var(--accent); margin-bottom:14px;}
+.report-section p{color:var(--text-2); font-size:14.5px;}
+.report-section p + p{margin-top:10px;}
+.deduction{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:12px;}
+.deduction th,.findings th{text-align:left; padding:9px 12px; color:var(--muted); font-size:11.5px; letter-spacing:1px; text-transform:uppercase; border-bottom:1px solid var(--line);}
+.deduction td,.findings td{padding:10px 12px; border-bottom:1px solid var(--line); color:var(--text-2);}
+.deduction .num,.findings .num{font-variant-numeric:tabular-nums; color:var(--text); font-weight:600;}
+.table-wrap{overflow-x:auto; margin-top:12px;}
+.findings{width:100%; border-collapse:collapse; font-size:13.5px; min-width:640px;}
+.sev{display:inline-block; padding:2px 9px; border-radius:6px; font-size:11px; font-weight:700; letter-spacing:.8px;}
+.sev-high{background:rgba(224,85,85,.15); color:#ff8a8a; border:1px solid rgba(224,85,85,.45);}
+.sev-med{background:rgba(232,161,60,.15); color:var(--amber); border:1px solid rgba(232,161,60,.45);}
+.sev-low{background:rgba(62,207,142,.12); color:var(--green); border:1px solid rgba(62,207,142,.4);}
+.sev-info{background:rgba(41,213,195,.12); color:var(--accent); border:1px solid rgba(41,213,195,.4);}
+.roadmap{list-style:none;}
+.roadmap li{display:flex; gap:14px; padding:10px 0; border-bottom:1px dashed var(--line); font-size:14px; color:var(--text-2);}
+.roadmap li:last-child{border-bottom:none;}
+.roadmap .when{flex:0 0 130px; font-weight:700; color:var(--text); font-size:13px;}
+.roadmap .tag{display:inline-block; padding:1px 8px; border-radius:5px; font-size:10.5px; font-weight:700; letter-spacing:.8px; margin-right:8px;}
+.tag-now{background:rgba(224,85,85,.15); color:#ff8a8a;}
+.tag-soon{background:rgba(232,161,60,.15); color:var(--amber);}
+.tag-good{background:rgba(62,207,142,.12); color:var(--green);}
+.disclaimer{background:var(--panel-2); font-size:12.5px; color:var(--muted); padding:14px 36px;}
+.foot{margin-top:24px; text-align:center; font-size:12.5px; color:var(--muted);}
+.noprint{display:inline-block;}
+@media print{
+  body{background:#fff; color:#111;}
+  .noprint{display:none;}
+  .site-header{border:none;}
+  .report-sheet{border:none; background:#fff;}
+  .report-sheet, .report-sheet *{color:#111;}
+  .report-cover,.report-section,.disclaimer{border-color:#ddd;}
+  .report-section h2{color:#0a7c75;}
+  .deduction td,.findings td,.deduction th,.findings th{border-color:#ddd;}
+  .roadmap li{border-color:#ddd;}
+  .disclaimer{background:#f4f4f4;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-row">
+    <svg viewBox="0 0 240 64" width="140" height="37" aria-hidden="true">
+      <defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#29d5c3"/><stop offset="1" stop-color="#0a8d8a"/></linearGradient></defs>
+      <g transform="translate(2,2)"><path d="M22 1 L44 8.5 V23 C44 36.5 33.5 44.5 22 48 C10.5 44.5 0 36.5 0 23 V8.5 Z" fill="#0d1f33" stroke="url(#lgs)" stroke-width="2.2"/><circle cx="22" cy="21" r="5.2" fill="none" stroke="#29d5c3" stroke-width="1.8"/><circle cx="22" cy="21" r="1.9" fill="#29d5c3"/><path d="M3 21 H41" stroke="#29d5c3" stroke-width="1.3" opacity="0.5"/></g>
+      <text x="52" y="37" font-family="'Segoe UI',Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#e8f0f8">SENTINEL<tspan dx="2" fill="#29d5c3">ID</tspan></text>
+    </svg>
+    <div class="toolbar">
+      <span class="sample-tag">SAMPLE REPORT</span>
+      <button class="btn btn-primary noprint" onclick="window.print()">Download PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="container report">
+  <div class="report-sheet">
+
+    <div class="report-cover">
+      <div class="cover-top">
+        <div>
+          <div class="cover-meta">SENTINELID · EXTERNAL SECURITY ASSESSMENT · ACME PLUMBING &amp; GAS · ASSESSED 27 JANUARY 2026</div>
+          <div class="cover-title">External security assessment</div>
+          <div class="cover-sub">Prepared for: ACME Plumbing &amp; Gas — www.acme.com and 4 related assets · Analyst: J. Morgan, Senior Security Analyst (human-reviewed)</div>
+        </div>
+        <div class="score-card">
+          <div class="score-num">61</div>
+          <div>
+            <div class="score-of">/ 100</div>
+            <span class="band">AT RISK</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h2>Executive summary</h2>
+      <p>This assessment mapped ACME Plumbing &amp; Gas's public-facing footprint — website, admin portal, email domain and file service — over a three-day window with full written authorization. SentinelID observed <strong>6 findings</strong>: 2 high, 2 medium, 1 low, 1 informational.</p>
+      <p>The two high-severity findings — an expiring TLS certificate and an admin login without multi-factor authentication — are the fastest path for an attacker today. Neither requires sophisticated technique; both are automated-attack material. Closing them is measured in hours, not weeks.</p>
+      <p>Overall posture is <strong>at risk</strong>, not critical: no immediate remote-code-execution path was observed. With the remediation roadmap below completed, a retest would be expected to move this score into the Hardened band.</p>
+    </div>
+
+    <div class="report-section">
+      <h2>How the score was calculated</h2>
+      <p>Every point below 100 maps to a specific, observed finding, weighted by severity. No deduction is theoretical.</p>
+      <table class="deduction">
+        <thead><tr><th>Severity</th><th>Count</th><th class="num">Weight</th><th class="num">Subtotal</th></tr></thead>
+        <tbody>
+          <tr><td><span class="sev sev-high">HIGH</span></td><td class="num">2</td><td class="num">−14 each</td><td class="num">−28</td></tr>
+          <tr><td><span class="sev sev-med">MED</span></td><td class="num">2</td><td class="num">−4 each</td><td class="num">−8</td></tr>
+          <tr><td><span class="sev sev-low">LOW</span></td><td class="num">1</td><td class="num">−2</td><td class="num">−2</td></tr>
+          <tr><td><span class="sev sev-info">INFO</span></td><td class="num">1</td><td class="num">−1</td><td class="num">−1</td></tr>
+          <tr><td><strong>Total</strong></td><td class="num">6</td><td></td><td class="num"><strong>61 / 100</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="report-section">
+      <h2>Findings</h2>
+      <div class="table-wrap">
+        <table class="findings">
+          <thead><tr><th>Severity</th><th>Finding</th><th>Asset</th><th>Evidence</th><th>Remediation</th></tr></thead>
+          <tbody>
+            <tr><td><span class="sev sev-high">HIGH</span></td><td>TLS certificate expiring in 6 days</td><td>app.acme.com</td><td>Cert expiry 02 Feb 2026; no auto-renewal configured</td><td>Renew immediately; enable auto-renewal (ACME/Let's Encrypt or CA)</td></tr>
+            <tr><td><span class="sev sev-high">HIGH</span></td><td>Admin login lacks multi-factor authentication</td><td>cms.acme.com</td><td>Login accepts password only; 3 admin accounts</td><td>Enforce MFA on all admin accounts; disable inactive admins</td></tr>
+            <tr><td><span class="sev sev-med">MED</span></td><td>Missing security headers</td><td>www.acme.com</td><td>HSTS, CSP, X-Frame-Options absent</td><td>Apply recommended header policy; re-test after change</td></tr>
+            <tr><td><span class="sev sev-med">MED</span></td><td>2 employee credentials found in breach dumps</td><td>mail.acme.com</td><td>Matches in 2024–25 corpora, incl. one reused password pattern</td><td>Force password reset; enable MFA; brief staff on password reuse</td></tr>
+            <tr><td><span class="sev sev-low">LOW</span></td><td>Outdated jQuery library</td><td>www.acme.com</td><td>v3.4.1 — CVE-2020-11022</td><td>Upgrade to current supported version</td></tr>
+            <tr><td><span class="sev sev-info">INFO</span></td><td>Directory listing enabled</td><td>files.acme.com</td><td>Auto-index returns file tree to unauthenticated visitors</td><td>Disable directory auto-indexing in web-server config</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h2>Remediation roadmap</h2>
+      <ul class="roadmap">
+        <li><span class="when"><span class="tag tag-now">NOW</span>Within 48h</span><span>Renew the TLS certificate and enable auto-renewal; enforce MFA on all CMS admin accounts.</span></li>
+        <li><span class="when"><span class="tag tag-soon">NEXT 2 WEEKS</span></span><span>Apply the security-header policy; force password resets for the two exposed accounts and roll out MFA to all staff.</span></li>
+        <li><span class="when"><span class="tag tag-good">GOOD PRACTICE</span></span><span>Upgrade jQuery; disable directory listing; schedule a retest in 90 days to confirm the score moves into the Hardened band.</span></li>
+      </ul>
+    </div>
+
+    <div class="report-section">
+      <h2>Methodology &amp; scope</h2>
+      <p>Non-destructive, authorization-only external assessment of the 5 assets listed above, conducted 24–26 January 2026 from infrastructure under SentinelID's control. Techniques: attack-surface mapping, TLS/header and configuration checks, web-app surface probing, and breach-corpora comparison of company domains. Rate-limited and read-only by design — no data was modified, and no service was disrupted.</p>
+      <p>This assessment observes exposure; it does not exploit vulnerabilities. It complements, and does not replace, credentialed penetration testing for high-risk systems.</p>
+    </div>
+
+    <div class="disclaimer">
+      Security scores are point-in-time measures of observed exposure for the assessed window and do not guarantee against breach. Findings reflect what was observable on the assessment dates; software changes after those dates may alter posture. This document is confidential and prepared solely for the named client.
+    </div>
+
+  </div>
+  <p class="foot noprint">← Back to <a href="index.html" style="color:var(--accent)">sentinelid-site</a> · SAMPLE — generated for demonstration, no real client data.</p>
+</main>
+
+</body>
+</html>

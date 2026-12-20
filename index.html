@@ -26,6 +26,7 @@
       <a href="#services">What we assess</a>
       <a href="#how">How it works</a>
       <a href="#method">Methodology</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <a class="btn btn-primary nav-cta" href="#contact">Get your score</a>
   </div>
@@ -214,6 +215,10 @@
       </div>
       <div class="report-foot">Score 61 · At risk · 6 findings (2 high, 2 medium, 1 low, 1 info) · point-in-time assessment, not a guarantee of security.</div>
     </div>
+    <div class="report-actions">
+      <a class="btn btn-primary" href="report.html">Open the full sample report</a>
+      <span class="report-note">Same client, same findings — formatted as the real deliverable. Downloadable as PDF.</span>
+    </div>
   </div>
 </section>
 
@@ -247,6 +252,50 @@
   </div>
 </section>
 
+<!-- ───────────────────────── FAQ ───────────────────────── -->
+<section class="section" id="faq">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">FAQ</p>
+      <h2>Straight answers first</h2>
+    </div>
+    <div class="faq">
+      <details class="faq-item">
+        <summary>Do you "hack" us?</summary>
+        <p>No. We assess only the assets you own, with your written authorization. Our scans probe the same surfaces an attacker would — but rate-limited, non-destructive, and legally scoped. Nothing is modified and nothing is taken.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is scanning my website safe?</summary>
+        <p>Yes. The assessment is read-only by design: mapping, configuration checks and careful probing that don't disrupt service or touch your data. If you have concerns about a specific asset, we scope around it.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What does the 0–100 score actually mean?</summary>
+        <p>It's the observed exposure of your assessed assets on the assessment dates: 0–39 Critical, 40–69 At risk, 70–100 Hardened. Every point lost maps to a specific finding you can see in the report. It's point-in-time — not a guarantee.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How long does an assessment take?</summary>
+        <p>A typical SMB external assessment — website, admin surfaces, email domain — runs 5–10 business days end-to-end, including the human analyst review of every finding. Larger scopes are quoted up front.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What does it cost?</summary>
+        <p>It's scoped per engagement — assets, depth, and retest cadence all affect it. There's no lock-in: one-off assessments and optional retainer arrangements are both available. Tell us what you run and we'll quote it.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Do you fix the problems too?</summary>
+        <p>We give you a ranked, plain-English remediation roadmap — and can guide your team or web developer through it. We then retest to confirm your score actually improved. If you need hands-on fixes, we can arrange that through your provider.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is this a penetration test?</summary>
+        <p>Not quite. A pen test actively exploits vulnerabilities to prove impact; our assessment observes exposure and scores it. They complement each other — many clients use our assessment to decide whether deeper pen testing is warranted.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is my data safe with you?</summary>
+        <p>Findings are held under confidentiality and shared only with you. We assess only what you authorize, keep evidence minimal and scoped, and we'll sign an NDA if you want one before we begin.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
 <!-- ───────────────────────── CONTACT / CTA ───────────────────────── -->
 <section class="section section-alt" id="contact">
   <div class="container contact">
@@ -255,9 +304,40 @@
       <h2>Know where you stand</h2>
       <p class="section-sub">Tell us about your business and we'll scope an assessment. No fear-mongering — just an honest read on your exposure, and a clear path to close it.</p>
     </div>
-    <div class="contact-actions">
-      <a class="btn btn-primary" href="mailto:hello@sentinelid.com">hello@sentinelid.com</a>
-      <a class="btn btn-ghost" href="#score">Re-read the model</a>
+    <div class="contact-grid">
+      <form class="contact-form" id="contact-form" onsubmit="return sendMail(this)">
+        <label>Your name
+          <input type="text" name="name" required placeholder="Sam Carter">
+        </label>
+        <label>Business name
+          <input type="text" name="business" placeholder="Acme Plumbing &amp; Gas">
+        </label>
+        <label>Your email
+          <input type="email" name="email" required placeholder="you@business.com.au">
+        </label>
+        <label>Website or platform to assess
+          <input type="text" name="site" placeholder="www.acme.com">
+        </label>
+        <label>What's worrying you? (optional)
+          <textarea name="message" rows="4" placeholder="Suspicious emails, an old website, insurance or compliance questions…"></textarea>
+        </label>
+        <button class="btn btn-primary" type="submit">Send inquiry</button>
+        <p class="form-note">Opens your email app — nothing you type is stored on this site.</p>
+      </form>
+      <aside class="contact-side">
+        <div class="contact-direct">
+          <h3>Prefer email?</h3>
+          <a class="btn btn-primary" href="mailto:hello@sentinelid.com">hello@sentinelid.com</a>
+        </div>
+        <div class="contact-promise">
+          <h3>What happens next</h3>
+          <ol>
+            <li>We reply within one business day.</li>
+            <li>We scope what you run — no charge for that.</li>
+            <li>You get a fixed quote and a start date.</li>
+          </ol>
+        </div>
+      </aside>
     </div>
     <figure class="visual-band shield-band">
       <img src="img/shield.webp" alt="Abstract glass shield" loading="lazy">
@@ -278,5 +358,13 @@
   </div>
 </footer>
 
+<script>
+function sendMail(form){
+  var n=form.name.value, b=form.business.value||'—', e=form.email.value, s=form.site.value||'—', m=form.message.value||'—';
+  var body="Name: "+n+"\nBusiness: "+b+"\nEmail: "+e+"\nSite to assess: "+s+"\n\nWhat's worrying them:\n"+m;
+  window.location.href="mailto:hello@sentinelid.com?subject="+encodeURIComponent("Assessment inquiry — "+b)+"&body="+encodeURIComponent(body);
+  return false;
+}
+</script>
 </body>
 </html>
