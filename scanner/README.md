@@ -46,6 +46,10 @@ expired.badssl.com) — no consent needed because these exist for scanning pract
 ## Checks performed
 
 - HTTPS reachability, redirect behaviour, cert validity/expiry/chain, TLS versions
+- **TLS cipher-suite quality** (new): detects weak/legacy ciphers the server still
+  accepts (RC4, 3DES, DES, EXPORT, NULL, MD5, aNULL) by actively probing each family
+  over TLS 1.2, checks TLS 1.3 support, and forward-secrecy (ECDHE/DHE). Legacy CBC
+  is reported as an info nudge, not a downgrade-risk alarm.
 - Security headers (HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy)
 - Cookie flags (Secure, HttpOnly, SameSite), mixed content
 - Fixed list of common exposed files (22 paths, single GET each)

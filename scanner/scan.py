@@ -232,6 +232,89 @@ def check_tls_versions(host):
             versions[name] = False
     return versions
 
+def check_cipher_suite(host):
+    """Grade the server's TLS cipher suite quality via `openssl s_client`.
+
+    Returns a dict describing weak ciphers, key-exchange type, and whether TLS 1.3
+    (which implies modern AEAD ciphers) is offered. Uses the openssl oracle already
+    relied upon elsewhere; silently returns None if openssl is absent.
+    """
+    import shutil, subprocess
+    if shutil.which("openssl") is None:
+        return None
+    out = {"weak_ciphers": [], "forward_secret": None, "tls13": None, "error": None}
+
+    def _probe(args):
+        # returns (stdout_text, exit_code)
+        try:
+            p = subprocess.run(args, input=b"", capture_output=True, timeout=20)
+            return p.stdout.decode("utf-8", "replace"), p.returncode
+        except Exception as e:
+            return "", 1
+
+    def _handshake_ok(probe):
+        # A successful handshake negotiates a real cipher: "Cipher is <name>".
+        # A failure prints "Cipher is (NONE)" and returns non-zero exit.
+        text, code = probe
+        if code != 0:
+            return False
+        m = re.search(r"Cipher is (\S+)", text)
+        if not m:
+            return False
+        return m.group(1) not in ("(NONE)", "(NONE),")
+
+    text, _ = _probe(["openssl", "s_client", "-cipher", "ALL", "-connect", f"{host}:443",
+                       "-servername", host])
+    if not text:
+        out["error"] = "openssl handshake produced no output"
+        return out
+    # negotiated protocol version
+    m = re.search(r"Protocol\s*:\s*(\S+)", text)
+    if m:
+        out["protocol"] = m.group(1).strip()
+    ciphers = []
+    for line in text.splitlines():
+        l = line.strip()
+        if "Cipher is " in l:
+            ciphers.append(l.split("Cipher is ", 1)[1].strip())
+        elif l.startswith("Cipher:"):
+            c = l.split("Cipher:", 1)[1].strip()
+            if c and c not in ciphers:
+                ciphers.append(c)
+    out["negotiated"] = ciphers
+    # TLS 1.3 probe (modern AEAD mandatory)
+    out["tls13"] = _handshake_ok(_probe(["openssl", "s_client", "-tls1_3", "-connect", f"{host}:443", "-servername", host]))
+
+    # --- confirm which weak cipher GROUPS the server actually still accepts ---
+    # Each probe forces openssl to offer only that (weak) family; if the handshake
+    # completes with a negotiated cipher, the server genuinely accepts it.
+    weak_probes = [
+        # Each pinned to TLS 1.2 (or lower) because TLS 1.3 ignores `-cipher` — its
+        # cipher suite set is fixed/unconfigurable. Weak ciphers can ONLY exist on
+        # TLS ≤1.2, so a bare (unpinned) probe would just re-run a clean TLS 1.3
+        # handshake and false-positive on any working site.
+        ("RC4", ["-cipher", "RC4", "-tls1_2"]),
+        ("3DES", ["-cipher", "3DES", "-tls1_2"]),
+        ("DES", ["-cipher", "DES", "-tls1_2"]),
+        ("EXPORT", ["-cipher", "EXP", "-tls1_2"]),
+        ("NULL (no encryption)", ["-cipher", "NULL", "-tls1_2"]),
+        ("MD5 signatures", ["-cipher", "MD5", "-tls1_2"]),
+        ("CBC-mode", ["-cipher", "AES128-SHA", "-tls1_2"]),
+        ("aNULL", ["-cipher", "aNULL", "-tls1_2"]),
+    ]
+    for label, cipher_args in weak_probes:
+        if _handshake_ok(_probe(["openssl", "s_client", *cipher_args,
+                                 "-connect", f"{host}:443", "-servername", host])):
+            out["weak_ciphers"].append(label)
+
+    # forward secrecy: TLS 1.3 implies ephemeral key exchange (no static RSA possible),
+    # so if TLS 1.3 negotiates we know PFS holds. For TLS 1.2 we look for ECDHE/DHE.
+    if out.get("tls13"):
+        out["forward_secret"] = True
+    else:
+        out["forward_secret"] = bool(re.search(r"(?i)(ECDHE|DHE)", text))
+    return out
+
 def check_headers(host, find):
     r = http_get(f"https://{host}/") or http_get(f"http://{host}/")
     if r is None:
@@ -296,6 +379,14 @@ def check_headers(host, find):
                     "X-Powered-By discloses technology stack",
                     host, f"X-Powered-By: {h.get('X-Powered-By')}",
                     "Remove the X-Powered-By header.")
+    for disc_hdr, label in (("X-AspNet-Version", "ASP.NET version"), ("X-AspNetMvc-Version", "ASP.NET MVC version"),
+                            ("X-Runtime", "app runtime"), ("X-Version", "app version"),
+                            ("X-Generator", "generator/stack")):
+        if disc_hdr in h:
+            add_finding(find, "low", "disclosure", "server",
+                        f"{label} disclosed by header",
+                        host, f"{disc_hdr}: {h.get(disc_hdr)}",
+                        f"Remove the {disc_hdr} header.")
     # cookies
     for c in r.cookies:
         name, is_session = c.name.lower(), any(k in c.name.lower() for k in ("sess", "token", "auth", "wordpress", "login"))
@@ -682,6 +773,40 @@ def scan_target(consent):
                                 f"Server accepts legacy {v.upper()}",
                                 host, f"{v.upper()} handshake succeeded.",
                                 "Disable TLS 1.0/1.1 and require TLS 1.2+.")
+            # --- cipher-suite / TLS-quality grading ---
+            details[host]["cipher_suite"] = check_cipher_suite(host)
+            cs = details[host]["cipher_suite"]
+            if cs and not cs.get("error"):
+                # weak ciphers = downgrade risk → medium/high depending on severity.
+                # "CBC-mode" is only a legacy TLS 1.2 fallback (not broken), so it's
+                # an info nudge — never lump it with genuinely-broken suites.
+                weak = cs.get("weak_ciphers", [])
+                broken = [w for w in weak if w != "CBC-mode"]
+                if broken:
+                    critical_weak = [w for w in broken if any(k in w for k in ("EXPORT", "NULL", "DES", "RC4", "3DES"))]
+                    sev = "high" if critical_weak else "medium"
+                    add_finding(results, sev, "TLS", "cipher",
+                                "Server offers weak/legacy cipher suites (downgrade risk)",
+                                host,
+                                "Detected: " + ", ".join(sorted(weak)) + ".",
+                                "Disable weak cipher suites (RC4, 3DES, DES, CBC) and require TLS 1.2+ AEAD ciphers (AES-GCM/ChaCha20).")
+                if "CBC-mode" in weak:
+                    add_finding(results, "info", "TLS", "cipher",
+                                "Legacy TLS 1.2 CBC cipher still offered",
+                                host, "AES-CBC fallback present (not broken, but modernisable).",
+                                "Prefer TLS 1.3 / AES-GCM; retire CBC once no legacy clients remain.")
+                # forward secrecy
+                if cs.get("forward_secret") is False:
+                    add_finding(results, "medium", "TLS", "cipher",
+                                "No forward-secrecy cipher offered",
+                                host, "No ECDHE/DHE key exchange detected.",
+                                "Enable ECDHE/DHE key exchange so session keys are not recoverable from a leaked server key.")
+                # TLS 1.3 absence = low/informational ("suggest modernisation")
+                if cs.get("tls13") is False:
+                    add_finding(results, "low", "TLS", "tlsver",
+                                "TLS 1.3 not supported",
+                                host, "Server did not negotiate TLS 1.3.",
+                                "Enable TLS 1.3 — it removes legacy cipher fallback and improves performance.")
             check_headers(host, results)
             check_exposures(host, results)
         check_email(host, results)
