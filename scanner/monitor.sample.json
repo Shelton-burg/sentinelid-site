@@ -1,0 +1,8 @@
+{
+  "client_name": "ACME Pty Ltd",
+  "scope": ["www.acme.com.au"],
+  "authorization": "Written authorization received from <owner name> on <date> (email: <ref>). Continuous monitoring of the listed domain(s).",
+  "owner_email": "you@example.com",
+  "client_email": "",
+  "plan": "guard"
+}

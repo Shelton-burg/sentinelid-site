@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEMO — HTTP Forever Co — SentinelID Monitor</title>
+<style>
+:root{--bg:#0a1628;--panel:#0d1f33;--line:#1c3550;--text:#e8f0f8;--text-2:#b6c6d8;
+--muted:#7d92a8;--accent:#29d5c3;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 60px;}
+h1{font-size:24px;}
+h2{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);margin:26px 0 10px;}
+h3.sub{font-size:12px;letter-spacing:1.2px;color:var(--muted);margin:16px 0 8px;}
+.meta{color:var(--muted);font-size:13px;margin-top:4px;}
+.head{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;}
+.score{font-size:44px;font-weight:800;}
+.score small{font-size:14px;color:var(--muted);font-weight:500;}
+.band{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:1px;border:1px solid;}
+.band-critical{background:rgba(224,85,85,.15);color:#ff8a8a;border-color:rgba(224,85,85,.45);}
+.band-risk{background:rgba(232,161,60,.15);color:#e8a13c;border-color:rgba(232,161,60,.45);}
+.band-hardened{background:rgba(62,207,142,.12);color:#3ecf8e;border-color:rgba(62,207,142,.4);}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:12px;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+td{padding:8px 10px;border-bottom:1px solid var(--line);color:var(--text-2);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr.hd td{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);font-weight:600;padding-bottom:4px;border-bottom:1px solid var(--line);}
+.sev{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.8px;white-space:nowrap;}
+.sev-critical{background:rgba(224,85,85,.18);color:#ff8a8a;}
+.sev-high{background:rgba(224,85,85,.15);color:#ff8a8a;}
+.sev-medium{background:rgba(232,161,60,.15);color:#e8a13c;}
+.sev-low{background:rgba(62,207,142,.12);color:#3ecf8e;}
+.sev-info{background:rgba(41,213,195,.12);color:var(--accent);}
+svg{width:100%;height:auto;display:block;margin-top:6px;}
+.muted{color:var(--muted);font-size:13px;}
+.foot{margin-top:34px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;}
+</style></head><body><div class="wrap">
+<div class="head"><div><h1>DEMO — HTTP Forever Co</h1>
+<p class="meta">Monitored by SentinelID · scope: httpforever.com · last scan 20 Dec 2026, 11:58</p></div>
+<div class="score">39<small>/100</small><br><span class="band band-critical">CRITICAL</span></div></div>
+
+<h2>Score history</h2>
+<div class="card"><svg viewBox="0 0 620 130" role="img" aria-label="Score history"><rect x="34" y="69.8" width="572" height="38.2" fill="rgba(224,85,85,.10)"/><rect x="34" y="40.4" width="572" height="28.4" fill="rgba(232,161,60,.09)"/><rect x="34" y="10.0" width="572" height="29.4" fill="rgba(62,207,142,.10)"/><line x1="34" y1="108.0" x2="606" y2="108.0" stroke="rgba(125,146,168,.25)" stroke-dasharray="3 4"/><text x="28" y="112.0" text-anchor="end" font-size="10" fill="#7d92a8">0</text><line x1="34" y1="68.8" x2="606" y2="68.8" stroke="rgba(125,146,168,.25)" stroke-dasharray="3 4"/><text x="28" y="72.8" text-anchor="end" font-size="10" fill="#7d92a8">40</text><line x1="34" y1="39.4" x2="606" y2="39.4" stroke="rgba(125,146,168,.25)" stroke-dasharray="3 4"/><text x="28" y="43.4" text-anchor="end" font-size="10" fill="#7d92a8">70</text><line x1="34" y1="10.0" x2="606" y2="10.0" stroke="rgba(125,146,168,.25)" stroke-dasharray="3 4"/><text x="28" y="14.0" text-anchor="end" font-size="10" fill="#7d92a8">100</text><polyline fill="none" stroke="#29d5c3" stroke-width="2.5" points="34.0,69.8 606.0,69.8"/><circle cx="34.0" cy="69.8" r="3" fill="#29d5c3"/><circle cx="606.0" cy="69.8" r="4.5" fill="#29d5c3" stroke="#0a1628" stroke-width="1.6"/><text x="34" y="123" font-size="10" fill="#7d92a8">2026-12-20</text><text x="606" y="123" text-anchor="end" font-size="10" fill="#7d92a8">2026-12-20</text></svg></div>
+
+<h2>Changes</h2>
+<div class="card"><p class='muted'>No changes since the previous scan.</p></div>
+
+<h2>Current findings</h2>
+<div class="card"><table><tr><td><span class='sev sev-critical'>CRITICAL</span></td><td>Site served over plain HTTP with no HTTPS redirect</td><td>httpforever.com</td></tr><tr><td><span class='sev sev-medium'>MEDIUM</span></td><td>Subdomain(s) reachable without HTTPS</td><td>httpforever.com</td></tr><tr><td><span class='sev sev-low'>LOW</span></td><td>No DKIM signing detected on common selectors</td><td>httpforever.com</td></tr><tr><td><span class='sev sev-info'>INFO</span></td><td>Subdomain discovery (certificate transparency)</td><td>httpforever.com</td></tr></table></div>
+
+<p class="foot">SentinelID monitors your exposure — it does not block attacks. Scores are
+point-in-time observations for each scan date and are not a guarantee against breach.
+Monitored under written authorization only.</p>
+</div></body></html>

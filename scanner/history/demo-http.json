@@ -1,0 +1,110 @@
+[
+  {
+    "ts": "2026-12-20T11:57:21.900242+00:00",
+    "score": 39,
+    "band": "Critical",
+    "counts": {
+      "critical": 1,
+      "high": 0,
+      "medium": 1,
+      "low": 1,
+      "info": 1
+    },
+    "findings": [
+      {
+        "severity": "critical",
+        "category": "TLS",
+        "family": "https",
+        "title": "Site served over plain HTTP with no HTTPS redirect",
+        "asset": "httpforever.com",
+        "evidence": "HTTP reachable; HTTPS not. Credentials and traffic in cleartext.",
+        "remediation": "Enable TLS everywhere and 301-redirect all HTTP to HTTPS."
+      },
+      {
+        "severity": "low",
+        "category": "email",
+        "family": "spoofing",
+        "title": "No DKIM signing detected on common selectors",
+        "asset": "httpforever.com",
+        "evidence": "No TXT at common DKIM selectors.",
+        "remediation": "Enable DKIM signing in your mail provider and publish the record."
+      },
+      {
+        "severity": "medium",
+        "category": "exposure",
+        "family": "subdomains",
+        "title": "Subdomain(s) reachable without HTTPS",
+        "asset": "httpforever.com",
+        "evidence": "Discovered via certificate transparency: httpforever.com",
+        "remediation": "Put HTTPS on every subdomain or retire the ones you don't use."
+      },
+      {
+        "severity": "info",
+        "category": "exposure",
+        "family": "subdomains",
+        "title": "Subdomain discovery (certificate transparency)",
+        "asset": "httpforever.com",
+        "evidence": "1 name(s): httpforever.com",
+        "remediation": "Review these hosts; anything unused should be taken offline."
+      }
+    ],
+    "changes": {
+      "new": [],
+      "resolved": []
+    }
+  },
+  {
+    "ts": "2026-12-20T11:58:07.864561+00:00",
+    "score": 39,
+    "band": "Critical",
+    "counts": {
+      "critical": 1,
+      "high": 0,
+      "medium": 1,
+      "low": 1,
+      "info": 1
+    },
+    "findings": [
+      {
+        "severity": "critical",
+        "category": "TLS",
+        "family": "https",
+        "title": "Site served over plain HTTP with no HTTPS redirect",
+        "asset": "httpforever.com",
+        "evidence": "HTTP reachable; HTTPS not. Credentials and traffic in cleartext.",
+        "remediation": "Enable TLS everywhere and 301-redirect all HTTP to HTTPS."
+      },
+      {
+        "severity": "low",
+        "category": "email",
+        "family": "spoofing",
+        "title": "No DKIM signing detected on common selectors",
+        "asset": "httpforever.com",
+        "evidence": "No TXT at common DKIM selectors.",
+        "remediation": "Enable DKIM signing in your mail provider and publish the record."
+      },
+      {
+        "severity": "medium",
+        "category": "exposure",
+        "family": "subdomains",
+        "title": "Subdomain(s) reachable without HTTPS",
+        "asset": "httpforever.com",
+        "evidence": "Discovered via certificate transparency: httpforever.com",
+        "remediation": "Put HTTPS on every subdomain or retire the ones you don't use."
+      },
+      {
+        "severity": "info",
+        "category": "exposure",
+        "family": "subdomains",
+        "title": "Subdomain discovery (certificate transparency)",
+        "asset": "httpforever.com",
+        "evidence": "1 name(s): httpforever.com",
+        "remediation": "Review these hosts; anything unused should be taken offline."
+      }
+    ],
+    "changes": {
+      "new": [],
+      "resolved": []
+    }
+  }
+]

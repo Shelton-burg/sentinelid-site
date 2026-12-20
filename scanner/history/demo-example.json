@@ -1,0 +1,164 @@
+[
+  {
+    "ts": "2026-12-20T11:57:16.877126+00:00",
+    "score": 74,
+    "band": "Hardened",
+    "counts": {
+      "critical": 0,
+      "high": 1,
+      "medium": 1,
+      "low": 3,
+      "info": 2
+    },
+    "findings": [
+      {
+        "severity": "high",
+        "category": "TLS/headers",
+        "family": "headers",
+        "title": "No security-header baseline (HSTS, CSP and clickjacking protection all missing)",
+        "asset": "example.com",
+        "evidence": "None of HSTS, CSP or X-Frame-Options/frame-ancestors present on responses.",
+        "remediation": "Apply a baseline header policy: HSTS, CSP and X-Frame-Options together."
+      },
+      {
+        "severity": "low",
+        "category": "TLS/headers",
+        "family": "headers",
+        "title": "X-Content-Type-Options missing",
+        "asset": "example.com",
+        "evidence": "Header absent (MIME sniffing allowed).",
+        "remediation": "Add X-Content-Type-Options: nosniff."
+      },
+      {
+        "severity": "low",
+        "category": "TLS/headers",
+        "family": "headers",
+        "title": "Referrer-Policy missing",
+        "asset": "example.com",
+        "evidence": "Header absent.",
+        "remediation": "Add Referrer-Policy: strict-origin-when-cross-origin."
+      },
+      {
+        "severity": "low",
+        "category": "disclosure",
+        "family": "server",
+        "title": "Server header present",
+        "asset": "example.com",
+        "evidence": "Server: cloudflare",
+        "remediation": "Suppress if practical \u2014 every fingerprint helps an attacker."
+      },
+      {
+        "severity": "info",
+        "category": "disclosure",
+        "family": "securitytxt",
+        "title": "No security.txt",
+        "asset": "example.com",
+        "evidence": "No /.well-known/security.txt (or not reachable over HTTPS).",
+        "remediation": "Publish security.txt with a security contact \u2014 researchers then report to you first."
+      },
+      {
+        "severity": "medium",
+        "category": "exposure",
+        "family": "subdomains",
+        "title": "Subdomain(s) reachable without HTTPS",
+        "asset": "example.com",
+        "evidence": "Discovered via certificate transparency: m.testexample.com",
+        "remediation": "Put HTTPS on every subdomain or retire the ones you don't use."
+      },
+      {
+        "severity": "info",
+        "category": "exposure",
+        "family": "subdomains",
+        "title": "Subdomain discovery (certificate transparency)",
+        "asset": "example.com",
+        "evidence": "9 name(s): dev.example.com, example.com, m.example.com, m.testexample.com, products.example.com, subjectname@example.com, support.example.com, user@example.com, www.example.com",
+        "remediation": "Review these hosts; anything unused should be taken offline."
+      }
+    ],
+    "changes": {
+      "new": [],
+      "resolved": []
+    }
+  },
+  {
+    "ts": "2026-12-20T11:58:03.270657+00:00",
+    "score": 74,
+    "band": "Hardened",
+    "counts": {
+      "critical": 0,
+      "high": 1,
+      "medium": 1,
+      "low": 3,
+      "info": 2
+    },
+    "findings": [
+      {
+        "severity": "high",
+        "category": "TLS/headers",
+        "family": "headers",
+        "title": "No security-header baseline (HSTS, CSP and clickjacking protection all missing)",
+        "asset": "example.com",
+        "evidence": "None of HSTS, CSP or X-Frame-Options/frame-ancestors present on responses.",
+        "remediation": "Apply a baseline header policy: HSTS, CSP and X-Frame-Options together."
+      },
+      {
+        "severity": "low",
+        "category": "TLS/headers",
+        "family": "headers",
+        "title": "X-Content-Type-Options missing",
+        "asset": "example.com",
+        "evidence": "Header absent (MIME sniffing allowed).",
+        "remediation": "Add X-Content-Type-Options: nosniff."
+      },
+      {
+        "severity": "low",
+        "category": "TLS/headers",
+        "family": "headers",
+        "title": "Referrer-Policy missing",
+        "asset": "example.com",
+        "evidence": "Header absent.",
+        "remediation": "Add Referrer-Policy: strict-origin-when-cross-origin."
+      },
+      {
+        "severity": "low",
+        "category": "disclosure",
+        "family": "server",
+        "title": "Server header present",
+        "asset": "example.com",
+        "evidence": "Server: cloudflare",
+        "remediation": "Suppress if practical \u2014 every fingerprint helps an attacker."
+      },
+      {
+        "severity": "info",
+        "category": "disclosure",
+        "family": "securitytxt",
+        "title": "No security.txt",
+        "asset": "example.com",
+        "evidence": "No /.well-known/security.txt (or not reachable over HTTPS).",
+        "remediation": "Publish security.txt with a security contact \u2014 researchers then report to you first."
+      },
+      {
+        "severity": "medium",
+        "category": "exposure",
+        "family": "subdomains",
+        "title": "Subdomain(s) reachable without HTTPS",
+        "asset": "example.com",
+        "evidence": "Discovered via certificate transparency: m.testexample.com",
+        "remediation": "Put HTTPS on every subdomain or retire the ones you don't use."
+      },
+      {
+        "severity": "info",
+        "category": "exposure",
+        "family": "subdomains",
+        "title": "Subdomain discovery (certificate transparency)",
+        "asset": "example.com",
+        "evidence": "9 name(s): dev.example.com, example.com, m.example.com, m.testexample.com, products.example.com, subjectname@example.com, support.example.com, user@example.com, www.example.com",
+        "remediation": "Review these hosts; anything unused should be taken offline."
+      }
+    ],
+    "changes": {
+      "new": [],
+      "resolved": []
+    }
+  }
+]

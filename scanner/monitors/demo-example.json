@@ -1,0 +1,8 @@
+{
+  "client_name": "DEMO — Example Pty Ltd",
+  "scope": ["example.com"],
+  "authorization": "DEMO fixture — designated public test target.",
+  "owner_email": "demo@example.com",
+  "client_email": "",
+  "plan": "guard"
+}

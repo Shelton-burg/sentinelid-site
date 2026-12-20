@@ -54,3 +54,17 @@ expired.badssl.com) — no consent needed because these exist for scanning pract
 - Email anti-spoofing: SPF, DMARC, DKIM (common selectors)
 - Passive subdomain discovery via crt.sh (best-effort)
 - Domain breach history via Have I Been Pwned (free API)
+- **Privacy & compliance surface** (scan-able signals, NOT legal advice): privacy-policy
+  presence + light content checks (references "personal information", NDB scheme, OAIC),
+  and terms/terms-of-trade presence. A missing privacy policy is a HIGH finding — its own
+  penalty tier (Privacy Act s 13K, up to ~$364K) even without a breach.
+
+## Continuous monitoring (`monitor.py`)
+
+- `<client>` configs live in `monitors/*.json` (same consent gate — refuses without `authorization`).
+- Each pass re-scans every client, diffs findings vs last scan (new/resolved), alerts the
+  owner on score drop ≥10 or any new critical/high finding, and writes a static score-history
+  dashboard to `dashboards/<slug>.html`.
+- Alerts send via Resend (key in `.env`); with no key they land in `outbox/*.eml` instead.
+- Run manually: `.venv/Scripts/python monitor.py [--dry-run]`. For scheduling, use Windows
+  Task Scheduler (daily 06:00) — see `install-task.ps1`.

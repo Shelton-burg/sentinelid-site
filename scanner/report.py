@@ -164,14 +164,18 @@ def render_report(data):
     if data["score"].get("capped"):
         arith = data["score"]["arith"]
         val = data["score"]["value"]
+        cap_rows = ""
+        for label, cap in data["score"]["caps"]:
+            cap_rows += (
+                '<tr><td><span class="sev sev-critical">CAP</span></td>'
+                '<td class="num">—</td>'
+                f'<td class="num">any {label} finding caps the score at {cap}</td>'
+                f'<td class="num">≤ {cap}</td></tr>')
         score_rows = score_rows.replace('<tr><td><strong>Total</strong>',
             '<tr><td><strong>Arithmetic subtotal</strong></td>'
             f'<td class="num"></td><td class="num"></td>'
             f'<td class="num">{arith}</td></tr>'
-            '<tr><td><span class="sev sev-critical">CAP</span></td>'
-            '<td class="num">—</td>'
-            '<td class="num">critical-band ceiling: any critical finding caps the score at 39</td>'
-            f'<td class="num">min({arith}, 39) = {val}</td></tr>'
+            + cap_rows +
             '<tr><td><strong>Total</strong>', 1)
     counts = data["score"]["counts"]
     c = counts["critical"]; h = counts["high"]; m = counts["medium"]; l = counts["low"]; i = counts["info"]

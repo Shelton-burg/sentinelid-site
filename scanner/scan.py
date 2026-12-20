@@ -238,21 +238,37 @@ def check_headers(host, find):
         return
     h = r.headers
     def has(k): return k.lower() in {x.lower() for x in h}
+    missing_core = []
     if not has("Strict-Transport-Security"):
-        add_finding(find, "medium", "TLS/headers", "headers",
-                    "HTTP Strict Transport Security (HSTS) missing",
-                    host, "No Strict-Transport-Security header on response.",
-                    "Add HSTS (e.g. 'max-age=31536000; includeSubDomains') once HTTPS is solid.")
+        missing_core.append("HSTS")
     if not has("Content-Security-Policy"):
-        add_finding(find, "medium", "TLS/headers", "headers",
-                    "Content Security Policy (CSP) missing",
-                    host, "No Content-Security-Policy header.",
-                    "Add a CSP that allows only the scripts/styles your site uses.")
+        missing_core.append("CSP")
     if not (has("X-Frame-Options") or ("content-security-policy" in h and "frame-ancestors" in h.get("Content-Security-Policy", ""))):
-        add_finding(find, "medium", "TLS/headers", "headers",
-                    "Clickjacking protection missing",
-                    host, "No X-Frame-Options and no frame-ancestors CSP directive.",
-                    "Add X-Frame-Options: SAMEORIGIN or frame-ancestors 'self'.")
+        missing_core.append("X-Frame-Options")
+    if len(missing_core) == 3:
+        # No security-header baseline AT ALL is a high-severity posture gap —
+        # one composite finding, not three discounted mediums.
+        add_finding(find, "high", "TLS/headers", "headers",
+                    "No security-header baseline (HSTS, CSP and clickjacking protection all missing)",
+                    host,
+                    "None of HSTS, CSP or X-Frame-Options/frame-ancestors present on responses.",
+                    "Apply a baseline header policy: HSTS, CSP and X-Frame-Options together.")
+    else:
+        if "HSTS" in missing_core:
+            add_finding(find, "medium", "TLS/headers", "headers",
+                        "HTTP Strict Transport Security (HSTS) missing",
+                        host, "No Strict-Transport-Security header on response.",
+                        "Add HSTS (e.g. 'max-age=31536000; includeSubDomains') once HTTPS is solid.")
+        if "CSP" in missing_core:
+            add_finding(find, "medium", "TLS/headers", "headers",
+                        "Content Security Policy (CSP) missing",
+                        host, "No Content-Security-Policy header.",
+                        "Add a CSP that allows only the scripts/styles your site uses.")
+        if "X-Frame-Options" in missing_core:
+            add_finding(find, "medium", "TLS/headers", "headers",
+                        "Clickjacking protection missing",
+                        host, "No X-Frame-Options and no frame-ancestors CSP directive.",
+                        "Add X-Frame-Options: SAMEORIGIN or frame-ancestors 'self'.")
     if not has("X-Content-Type-Options"):
         add_finding(find, "low", "TLS/headers", "headers",
                     "X-Content-Type-Options missing",
@@ -461,6 +477,86 @@ def check_subdomains(host, find):
                 host, f"{len(names)} name(s): {', '.join(names[:12])}{'…' if len(names)>12 else ''}",
                 "Review these hosts; anything unused should be taken offline.")
 
+def check_privacy_compliance(host, find):
+    """Privacy-policy / legal-presence checks — scan-able signals, NOT legal advice.
+    These surface the compliance surface an SMB is exposed on after a breach."""
+    base_https, base_http = f"https://{host}", f"http://{host}"
+    r = http_get(f"{base_https}/") or http_get(f"{base_http}/")
+    if r is None:
+        return
+    body = r.text or ""
+    # 1. privacy-linked pages discovery (common paths)
+    pp_paths = ["/privacy", "/privacy-policy", "/privacy.html", "/privacy-policy.html",
+                "/policies/privacy", "/legal/privacy"]
+    found = None
+    for path in pp_paths:
+        rr = http_get(f"{base_https}{path}") or http_get(f"{base_http}{path}")
+        if rr is not None and rr.status_code == 200 and len(rr.text) > 40:
+            found = path
+            break
+    if found:
+        # page exists — light content signals
+        pp = http_get(f"{base_https}{found}") or http_get(f"{base_http}{found}")
+        text = (pp.text if pp else "").lower()
+        signals = {}
+        if found and pp is not None:
+            signals["mentions_notifiable"] = "notifiable data breach" in text or "ndb" in text
+            signals["mentions_oaic"] = "oaic" in text or "information commissioner" in text
+            signals["mentions_personal_info"] = "personal information" in text
+            signals["mentions_rights"] = "access" in text and "correction" in text
+        add_finding(find, "info", "compliance", "privacy",
+                    "Privacy policy present",
+                    f"{host}{found}",
+                    "Policy page found. Content coverage reviewed at a signal level "
+                    f"(NDB: {'yes' if signals.get('mentions_notifiable') else 'no'}, "
+                    f"OAIC: {'yes' if signals.get('mentions_oaic') else 'no'}).",
+                    "Keep the policy current and aligned with the data you actually collect.")
+        if not signals.get("mentions_personal_info"):
+            add_finding(find, "medium", "compliance", "privacy",
+                        "Privacy policy found but does not reference 'personal information'",
+                        f"{host}{found}",
+                        "Policy page does not clearly describe the personal information it handles.",
+                        "Ensure the policy names the types of personal information collected.")
+        if not signals.get("mentions_notifiable"):
+            add_finding(find, "low", "compliance", "privacy",
+                        "Privacy policy does not mention breach notification (NDB scheme)",
+                        f"{host}{found}",
+                        "No reference to the Notifiable Data Breaches scheme.",
+                        "Add an NDB/breach-notification section if you handle customer data.")
+        else:
+            add_finding(find, "info", "compliance", "privacy",
+                        "Policy references the NDB scheme", f"{host}{found}",
+                        "Policy mentions the Notifiable Data Breaches scheme.",
+                        "Confirm the contact/process described is kept current.")
+    else:
+        add_finding(find, "high", "compliance", "privacy",
+                    "No privacy policy found on the site",
+                    host,
+                    "No page found at common privacy-policy paths.",
+                    "Publish one — if you collect any personal information you likely need a "
+                    "privacy policy, and a missing or deficient one is its own penalty tier (s 13K).")
+    # 2. terms / terms-of-trade
+    t_found = None
+    for path in ["/terms", "/terms-and-conditions", "/terms.html", "/terms-of-trade",
+                 "/conditions", "/legal/terms"]:
+        rr = http_get(f"{base_https}{path}") or http_get(f"{base_http}{path}")
+        if rr is not None and rr.status_code == 200 and len(rr.text) > 40:
+            t_found = path
+            break
+    if t_found:
+        add_finding(find, "info", "compliance", "terms",
+                    "Terms / terms-of-trade present", f"{host}{t_found}",
+                    "Terms page found.", "Keep terms aligned with your privacy policy and actual services.")
+    else:
+        add_finding(find, "low", "compliance", "terms",
+                    "No terms-and-conditions page found",
+                    host, "No page found at common terms paths.",
+                    "Review whether your business needs published terms; they commonly pair "
+                    "with a privacy policy.")
+    # 3. child/consent / security.txt overlap already covered elsewhere
+    return
+
+
 def check_breaches(host, find):
     try:
         r = requests.get(f"https://haveibeenpwned.com/api/v3/breacheddomain/{host}",
@@ -500,11 +596,16 @@ def compute_score(findings):
         counts[sev] += 1
         deductions += WEIGHT[sev]
     score = max(0, 100 - deductions)
-    capped = False
+    caps = []
     if counts["critical"] > 0:
-        capped = score > 39
-        score = min(score, 39)
-    band = next(b for lo, hi, b in BANDS if lo <= score <= hi)
+        caps.append(("critical", 39))
+    if counts["high"] > 0:
+        caps.append(("high", 69))
+    final = score
+    for _, cap in caps:
+        final = min(final, cap)
+    capped = final != score
+    band = next(b for lo, hi, b in BANDS if lo <= final <= hi)
     rows = []
     for s, n in counts.items():
         if n:
@@ -512,9 +613,9 @@ def compute_score(findings):
                          "weight": f"−{WEIGHT[s]} each",
                          "subtotal": f"−{n * WEIGHT[s]}"})
     rows.append({"severity": "TOTAL", "count": sum(counts.values()), "weight": "",
-                 "subtotal": f"{score} / 100"})
-    return {"value": score, "band": band, "deductions": rows, "counts": counts,
-            "arith": 100 - deductions, "capped": capped}
+                 "subtotal": f"{final} / 100"})
+    return {"value": final, "band": band, "deductions": rows, "counts": counts,
+            "arith": 100 - deductions, "caps": caps, "capped": capped}
 
 # ----------------------------------------------------------------- orchestration
 def scan_target(consent):
@@ -586,6 +687,7 @@ def scan_target(consent):
         check_email(host, results)
         check_subdomains(host, results)
         check_breaches(host, results)
+        check_privacy_compliance(host, results)
     score = compute_score(results)
     return {
         "client": client,
