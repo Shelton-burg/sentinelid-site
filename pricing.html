@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelID — Pricing</title>
+<style>
+:root{
+  --bg:#0a1628; --panel:#0d1f33; --panel-2:#10263f; --line:#1c3550;
+  --text:#e8f0f8; --text-2:#b6c6d8; --muted:#7d92a8;
+  --accent:#29d5c3; --red:#e05555; --amber:#e8a13c; --green:#3ecf8e;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.55;}
+.container{max-width:860px; margin:0 auto; padding:0 24px;}
+.site-header{border-bottom:1px solid var(--line); padding:16px 0;}
+.header-row{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+.btn{display:inline-block; padding:10px 18px; border-radius:10px; font-weight:600; font-size:14px; text-decoration:none; cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--text);}
+.btn-primary{background:var(--accent); color:#04222e; border-color:var(--accent);}
+main{padding:36px 0 56px;}
+.page-head{text-align:center; margin-bottom:30px;}
+.eyebrow{font-size:12px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:8px;}
+.page-head h1{font-size:30px; margin-bottom:8px;}
+.page-head p{color:var(--text-2); font-size:15px;}
+.grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; align-items:stretch;}
+.card{position:relative; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:26px; display:flex; flex-direction:column;}
+.card h2{font-size:16px; margin-bottom:12px;}
+.price{font-size:30px; font-weight:800; margin-bottom:14px;}
+.price span{font-size:12.5px; font-weight:500; color:var(--muted); margin-left:6px;}
+.card ul{list-style:none; display:grid; gap:8px; margin-bottom:18px; flex:1;}
+.card li{font-size:13.5px; color:var(--text-2); padding-left:20px; position:relative;}
+.card li::before{content:'✓'; position:absolute; left:0; color:var(--accent); font-weight:700;}
+.card .btn{text-align:center;}
+.pop{border-color:var(--accent); box-shadow:0 0 30px rgba(41,213,195,.13);}
+.tag{position:absolute; top:-11px; left:50%; transform:translateX(-50%); background:var(--accent); color:#04222e; font-size:10.5px; font-weight:800; letter-spacing:1.2px; padding:3px 13px; border-radius:999px; white-space:nowrap;}
+.notes{margin-top:30px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px 26px;}
+.notes h3{font-size:14px; letter-spacing:1.2px; text-transform:uppercase; color:var(--accent); margin-bottom:12px;}
+.notes p{font-size:13.5px; color:var(--text-2); margin-bottom:8px;}
+.notes p:last-child{margin-bottom:0;}
+.cta{text-align:center; margin-top:30px; font-size:15px; color:var(--text-2);}
+.cta a{color:var(--accent); font-weight:700; text-decoration:none;}
+.foot{text-align:center; font-size:12px; color:var(--muted); margin-top:26px;}
+.noprint{display:inline-block;}
+@media print{
+body{background:#fff; color:#111;}
+.noprint{display:none;}
+.site-header{border:none;}
+.card,.notes{border-color:#ccc; background:#fff; box-shadow:none;}
+.card,.card *,.notes,.notes *{color:#111;}
+.card li::before,.notes h3{color:#0a7c75;}
+.price span,.page-head p,.card li,.notes p,.foot{color:#444;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-row">
+    <svg viewBox="0 0 240 64" width="140" height="37" aria-hidden="true">
+      <defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#29d5c3"/><stop offset="1" stop-color="#0a8d8a"/></linearGradient></defs>
+      <g transform="translate(2,2)"><path d="M22 1 L44 8.5 V23 C44 36.5 33.5 44.5 22 48 C10.5 44.5 0 36.5 0 23 V8.5 Z" fill="#0d1f33" stroke="url(#lgs)" stroke-width="2.2"/><circle cx="22" cy="21" r="5.2" fill="none" stroke="#29d5c3" stroke-width="1.8"/><circle cx="22" cy="21" r="1.9" fill="#29d5c3"/><path d="M3 21 H41" stroke="#29d5c3" stroke-width="1.3" opacity="0.5"/></g>
+      <text x="52" y="37" font-family="'Segoe UI',Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#e8f0f8">SENTINEL<tspan dx="2" fill="#29d5c3">ID</tspan></text>
+    </svg>
+    <button class="btn btn-primary noprint" onclick="window.print()">Download PDF</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="page-head">
+    <p class="eyebrow">PRICING</p>
+    <h1>Know the price before we start</h1>
+    <p>Flat, published pricing for Australian businesses. No lock-in, no surprises.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>External Assessment</h2>
+      <div class="price">$590<span>one-off</span></div>
+      <ul>
+        <li>Full scan of one website</li>
+        <li>Branded report with your 0&#8209;100 score</li>
+        <li>Every finding ranked with evidence</li>
+        <li>Plain-English remediation roadmap</li>
+        <li>30-min walkthrough call</li>
+      </ul>
+      <a class="btn" href="mailto:hello@sentinelid.com">Get assessed</a>
+    </div>
+
+    <div class="card pop">
+      <span class="tag">MOST POPULAR</span>
+      <h2>Assess + Retest</h2>
+      <div class="price">$990<span>90 days</span></div>
+      <ul>
+        <li>Everything in External Assessment</li>
+        <li>Guidance while your team fixes the gaps</li>
+        <li>Full retest to prove the score moved</li>
+        <li>Before-and-after report for your insurer</li>
+      </ul>
+      <a class="btn btn-primary" href="mailto:hello@sentinelid.com">Start with the retest plan</a>
+    </div>
+
+    <div class="card">
+      <h2>Quarterly Retainer</h2>
+      <div class="price">$2,490<span>per year</span></div>
+      <ul>
+        <li>4 assessments per year</li>
+        <li>Retests included after every fix round</li>
+        <li>Breach &amp; exposure monitoring alerts</li>
+        <li>Priority scheduling and support</li>
+      </ul>
+      <a class="btn" href="mailto:hello@sentinelid.com">Talk about a retainer</a>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h3>Good to know</h3>
+    <p><strong>Scoring:</strong> every engagement reports an evidence-based 0–100 score — 0–39 Critical, 40–69 At risk, 70–100 Hardened — with every point lost mapped to a specific, observable finding. Point-in-time, never a guarantee.</p>
+    <p><strong>Authorization:</strong> we assess only assets you own, with your written consent. Non-destructive by design; nothing on your systems is modified.</p>
+    <p><strong>Larger scopes</strong> (multiple sites, web apps, mail platforms, internal systems) are quoted up front before any work begins.</p>
+    <p><strong>Prices in AUD.</strong> GST applies. One-off and retainer options — no lock-in.</p>
+  </div>
+
+  <p class="cta">Questions or ready to start? <a href="mailto:hello@sentinelid.com">hello@sentinelid.com</a></p>
+  <p class="foot">SentinelID · Authorized testing only · Security scores are point-in-time measures of observed exposure and do not guarantee against breach.</p>
+</main>
+
+</body>
+</html>

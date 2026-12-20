@@ -246,6 +246,11 @@ def render_report(data):
     </div>
 
     <div class="report-section">
+      <h2>Continuing</h2>
+      <p>Security decays as you ship. A retest after your fixes confirms the score actually moved — and gives your insurer a before-and-after record. <strong>Retest assessment: $590.</strong> (Included with Assess + Retest and retainer engagements.)</p>
+    </div>
+
+    <div class="report-section">
       <h2>Methodology &amp; scope</h2>
       <p>Non-destructive, authorization-only external assessment of: {scope_str}. Checks performed: HTTPS/TLS posture and certificate validity, security headers and cookie hardening, common exposed-file checks (a small fixed list, one request each), software-version fingerprinting on the homepage, email anti-spoofing records (SPF/DKIM/DMARC), passive subdomain discovery via public certificate transparency, and domain breach history via Have I Been Pwned.</p>
       <p>Rate-limited and read-only by design — no data was modified and no service was disrupted. This assessment observes exposure; it does not exploit vulnerabilities. It complements, and does not replace, credentialed penetration testing for high-risk systems.</p>
