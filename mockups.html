@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelID — Hero mock-ups (5 concepts)</title>
+<style>
+:root{--bg:#0a1628;--panel:#0d1f33;--line:#1c3550;--text:#e8f0f8;--text-2:#b6c6d8;
+--muted:#7d92a8;--accent:#29d5c3;--red:#e05555;--amber:#e8a13c;--green:#3ecf8e;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#060e1a;color:var(--text);line-height:1.5;}
+.wrap{max-width:1100px;margin:0 auto;padding:30px 18px 80px;}
+.wrap > h1{font-size:26px;margin-bottom:6px;}
+.wrap > p{color:var(--muted);font-size:14px;margin-bottom:34px;}
+.mk{background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:34px;}
+.mk-label{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;}
+.mk-label h2{font-size:15px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);}
+.mk-label span{font-size:12.5px;color:var(--muted);max-width:560px;}
+.btn{display:inline-block;padding:11px 20px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;}
+.btn-primary{background:var(--accent);color:#04222e;}
+.btn-ghost{border:1px solid var(--line);color:var(--text);}
+.eyebrow{font-size:11.5px;letter-spacing:2.2px;color:var(--accent);text-transform:uppercase;font-weight:700;}
+.pill{display:inline-block;padding:4px 13px;border-radius:999px;font-weight:700;font-size:12.5px;}
+.pill-risk{background:rgba(232,161,60,.15);color:var(--amber);border:1px solid rgba(232,161,60,.4);}
+
+/* A — current baseline */
+.heroA{padding:64px 30px;background:linear-gradient(90deg,rgba(10,22,40,.94) 0%,rgba(10,22,40,.72) 40%,rgba(10,22,40,.35) 65%,rgba(10,22,40,.9) 100%),radial-gradient(900px 420px at 78% -10%,rgba(41,213,195,.1),transparent 60%),var(--bg);}
+.heroA .grid{max-width:980px;margin:0 auto;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;}
+.heroA h1{font-size:42px;line-height:1.12;margin:10px 0 14px;}
+.heroA h1 span{color:var(--accent);}
+.heroA .lead{color:var(--text-2);font-size:16px;max-width:520px;margin-bottom:22px;}
+.gauge{width:210px;height:210px;margin:0 auto;position:relative;}
+.gauge svg{width:100%;height:100%;}
+.gauge-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;flex-direction:column;line-height:1;}
+.gauge-num small{font-size:13px;color:var(--muted);font-weight:500;}
+
+/* B — score first */
+.heroB{padding:56px 30px;background:radial-gradient(1000px 500px at 12% 20%,rgba(41,213,195,.08),transparent 60%),var(--bg);}
+.heroB .grid{max-width:980px;margin:0 auto;display:grid;grid-template-columns:.9fr 1.1fr;gap:44px;align-items:center;}
+.heroB h1{font-size:40px;line-height:1.12;margin:10px 0 14px;}
+.heroB h1 span{color:var(--accent);}
+.heroB .lead{color:var(--text-2);font-size:16px;margin-bottom:22px;}
+.heroB .gauge{width:300px;height:300px;}
+.heroB .gauge-num{font-size:56px;}
+.chips{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text-2);margin-top:18px;}
+.chips li{list-style:none;}
+.chips li::before{content:'✓';color:var(--accent);font-weight:700;margin-right:6px;}
+
+/* C — terminal */
+.heroC{padding:60px 30px;background:var(--bg);text-align:center;}
+.heroC h1{font-size:40px;line-height:1.15;margin:12px auto 10px;max-width:760px;}
+.heroC h1 span{color:var(--accent);}
+.heroC .lead{color:var(--text-2);font-size:16px;max-width:640px;margin:0 auto 26px;}
+.term{max-width:640px;margin:0 auto 26px;background:#04101d;border:1px solid var(--line);border-radius:12px;font-family:Consolas,'Courier New',monospace;text-align:left;font-size:13.5px;overflow:hidden;}
+.term-bar{padding:8px 14px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11.5px;letter-spacing:1px;}
+.term-body{padding:18px 20px;line-height:1.9;}
+.term-body .cmd{color:var(--accent);}
+.term-body .dim{color:var(--muted);}
+.term-body .ok{color:var(--green);}
+.term-body .warn{color:var(--amber);}
+.term-body .bad{color:#ff8a8a;}
+
+/* D — threat ticker */
+.heroD{padding:58px 30px 0;background:linear-gradient(180deg,rgba(10,22,40,.97) 0%,rgba(10,22,40,.92) 100%),var(--bg);}
+.heroD .inner{max-width:980px;margin:0 auto;text-align:center;}
+.heroD h1{font-size:40px;line-height:1.15;margin:12px 0 12px;}
+.heroD h1 span{color:var(--accent);}
+.heroD .lead{color:var(--text-2);font-size:16px;max-width:620px;margin:0 auto 24px;}
+.heroD .cta-row{display:flex;gap:14px;justify-content:center;margin-bottom:30px;}
+.ticker{border-top:1px solid var(--line);background:var(--panel);overflow:hidden;white-space:nowrap;}
+.ticker-inner{display:inline-block;padding:13px 0;font-size:13.5px;color:var(--text-2);animation:tick 26s linear infinite;}
+.ticker b{color:var(--text);}
+.ticker .sep{color:var(--accent);margin:0 26px;}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* E — the number that talks */
+.heroE{padding:74px 30px;background:radial-gradient(700px 380px at 50% 118%,rgba(41,213,195,.12),transparent 65%),var(--bg);text-align:center;position:relative;overflow:hidden;}
+.heroE .watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:260px;font-weight:800;color:rgba(41,213,195,.05);pointer-events:none;user-select:none;}
+.heroE h1{font-size:44px;line-height:1.12;margin:12px auto 14px;max-width:720px;position:relative;}
+.heroE h1 span{color:var(--accent);}
+.heroE .lead{color:var(--text-2);font-size:16px;max-width:600px;margin:0 auto 26px;position:relative;}
+.heroE .mini{display:inline-flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 22px;margin-bottom:26px;position:relative;}
+.heroE .mini .num{font-size:26px;font-weight:800;color:#ff8a8a;}
+.heroE .mini .lbl{font-size:12.5px;color:var(--muted);text-align:left;}
+
+@media (max-width:760px){
+  .heroA .grid,.heroB .grid{grid-template-columns:1fr;gap:26px;}
+  .heroA h1,.heroB h1,.heroC h1,.heroD h1,.heroE h1{font-size:30px;}
+  .heroA .lead,.heroB .lead,.heroC .lead,.heroD .lead,.heroE .lead{font-size:15px;}
+  .heroB .gauge{width:220px;height:220px;}
+  .gauge{width:180px;height:180px;}
+  .heroB .gauge-num{font-size:44px;}
+  .heroB{order:0;}
+  .heroB .gauge{order:-1;} /* B: gauge above copy on mobile — flagged risk noted below */
+  .term-body{font-size:12px;padding:14px 14px;}
+  .ticker-inner{font-size:12.5px;}
+  .heroE .watermark{font-size:150px;}
+  .mk-label span{max-width:100%;}
+  .heroA,.heroB,.heroC,.heroD,.heroE{padding-left:18px;padding-right:18px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SentinelID — 5 hero concepts</h1>
+  <p>Same brand, five different openings. Each is a live mock-up below; notes name the idea and its honest flaw. Pick one (or a mix) and I'll rebuild the real hero to match.</p>
+
+  <!-- A -->
+  <div class="mk" id="A">
+    <div class="mk-label"><h2>A · The Sentinel</h2><span>Current v2 baseline: copy left, score gauge right, network-dome background. Flaw: safe split, but the gauge reads as a decoration to some visitors.</span></div>
+    <div class="heroA"><div class="grid">
+      <div>
+        <p class="eyebrow">AI-ASSISTED SECURITY ASSESSMENT</p>
+        <h1>Find the gaps<br>before <span>they</span> do.</h1>
+        <p class="lead">Attackers are scanning your website right now. We find the opening first, score it, and show you how to close it — in plain English.</p>
+        <a class="btn btn-primary" href="#">Get your security score</a>
+        <a class="btn btn-ghost" href="#" style="margin-left:10px;">See what we check</a>
+      </div>
+      <div class="gauge">
+        <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="#122b45" stroke-width="16"/><circle cx="100" cy="100" r="86" fill="none" stroke="#e05555" stroke-width="16" stroke-linecap="round" stroke-dasharray="254 540" transform="rotate(-90 100 100)"/></svg>
+        <div class="gauge-num">47<small>/100</small></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- B -->
+  <div class="mk" id="B">
+    <div class="mk-label"><h2>B · Score First</h2><span>The gauge IS the hero — big on the left, minimal copy right. Flaw: the number lands before the value prop; a first-time visitor sees "47 AT RISK" with no context (we deliberately avoided this on mobile).</span></div>
+    <div class="heroB"><div class="grid">
+      <div class="gauge">
+        <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="#122b45" stroke-width="14"/><circle cx="100" cy="100" r="86" fill="none" stroke="#e05555" stroke-width="14" stroke-linecap="round" stroke-dasharray="254 540" transform="rotate(-90 100 100)"/></svg>
+        <div class="gauge-num">47<small>/100</small></div>
+        <div style="text-align:center;margin-top:12px;"><span class="pill pill-risk">AT RISK</span></div>
+      </div>
+      <div>
+        <p class="eyebrow">ONE NUMBER. EVERYTHING BEHIND IT.</p>
+        <h1>Your business has a security score.<br>Know <span>yours.</span></h1>
+        <p class="lead">Every Australian website has one — most owners never see it. We measure yours, explain it, and hand you the fix list.</p>
+        <a class="btn btn-primary" href="#">Get my score</a>
+        <ul class="chips"><li>Authorized testing only</li><li>Evidence-based</li><li>Human-reviewed</li></ul>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- C -->
+  <div class="mk" id="C">
+    <div class="mk-label"><h2>C · The Scanner</h2><span>Terminal aesthetic: a live "scan" command revealing findings, then the score. Flaw: too technical for our audience — plumbers and clinic owners don't read terminals; risks feeling like a hacker toy instead of a business service.</span></div>
+    <div class="heroC">
+      <p class="eyebrow">AI-ASSISTED SECURITY ASSESSMENT</p>
+      <h1>We scan. You read the <span>plain-English</span> version.</h1>
+      <p class="lead">What our engine sees — and what we turn it into for you.</p>
+      <div class="term">
+        <div class="term-bar">sentinelid — authorized assessment</div>
+        <div class="term-body">
+          <span class="cmd">$ sentinel scan yourbusiness.com.au</span><br>
+          <span class="dim">→ TLS ...............</span> <span class="ok">valid, 89 days left</span><br>
+          <span class="dim">→ admin portal ......</span> <span class="bad">no multi-factor auth</span><br>
+          <span class="dim">→ privacy policy ....</span> <span class="warn">missing</span><br>
+          <span class="dim">→ email spoofing ....</span> <span class="bad">DMARC absent</span><br>
+          <span class="cmd">$ score</span> <span class="bad">47/100 — AT RISK</span><br>
+          <span class="cmd">$ remediate --plain-english</span> <span class="ok">→ your fix list is ready</span>
+        </div>
+      </div>
+      <a class="btn btn-primary" href="#">Get your security score</a>
+      <a class="btn btn-ghost" href="#" style="margin-left:10px;">See what we check</a>
+    </div>
+  </div>
+
+  <!-- D -->
+  <div class="mk" id="D">
+    <div class="mk-label"><h2>D · The Ticker</h2><span>Centered statement with a live-feeling ticker of the real Australian breach numbers. Flaw: the stat strip risks reading as fear-mongering — it only works if the honesty line ("a score is a snapshot, not a guarantee") sits close by.</span></div>
+    <div class="heroD"><div class="inner">
+      <p class="eyebrow">AI-ASSISTED SECURITY ASSESSMENT</p>
+      <h1>One report every 6 minutes.<br>Make sure the next one isn't <span>yours</span>.</h1>
+      <p class="lead">Ransomware groups, backdoor brokers and nation-state actors don't care about your size — they care about your openings. SentinelID finds them first, scores them, and shows you how to close them. <strong style="color:var(--text);font-weight:600;">A score is a snapshot of your exposure, not a guarantee — and knowing it is always better than guessing.</strong></p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#">Get your security score</a>
+        <a class="btn btn-ghost" href="#">See what we check</a>
+      </div>
+      <div class="ticker"><div class="ticker-inner">
+        <span>🚨 <b>82,000+</b> cybercrime reports a year in Australia<span class="sep">◆</span></span>
+        <span><b>$55,400</b> average cost to a small business<span class="sep">◆</span></span>
+        <span><b>2 million</b> businesses with little or no protection<span class="sep">◆</span></span>
+        <span><b>89%</b> of losses come from ransomware<span class="sep">◆</span></span>
+        <span>🚨 <b>82,000+</b> cybercrime reports a year in Australia<span class="sep">◆</span></span>
+        <span><b>$55,400</b> average cost to a small business<span class="sep">◆</span></span>
+        <span><b>2 million</b> businesses with little or no protection<span class="sep">◆</span></span>
+        <span><b>89%</b> of losses come from ransomware<span class="sep">◆</span></span>
+      </div></div>
+      <p style="max-width:980px;margin:14px auto 0;font-size:12px;color:var(--muted);text-align:center;">Stats: ASD Annual Cyber Threat Report 2025–26 and IAG/CGU SME research, 2026.</p>
+    </div></div>
+  </div>
+
+  <!-- E -->
+  <div class="mk" id="E">
+    <div class="mk-label"><h2>E · The Number That Talks</h2><span>Minimal centered hero with a giant score watermark and a compact "your number" chip. Flaw: too abstract — sells the score, barely says what the service does; needs the what-we-assess section immediately below.</span></div>
+    <div class="heroE">
+      <div class="watermark">47</div>
+      <p class="eyebrow">AI-ASSISTED SECURITY ASSESSMENT</p>
+      <h1>Know your number<br>before <span>they</span> do.</h1>
+      <p class="lead">One evidence-based score for your whole online exposure — what's open, what's leaking, what to fix first.</p>
+      <div class="mini"><span class="num">47</span><span class="lbl">example score<br>your number could be better — or worse</span></div><br>
+      <a class="btn btn-primary" href="#">Get your security score</a>
+      <a class="btn btn-ghost" href="#" style="margin-left:10px;">See what we check</a>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
