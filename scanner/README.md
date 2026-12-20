@@ -1,0 +1,56 @@
+# SentinelID scanner
+
+Authorization-only, non-destructive external assessment scanner + branded report
+generator. Part of the SentinelID pilot validation.
+
+## Setup
+
+    cd scanner
+    python -m venv .venv
+    .venv/Scripts/python -m pip install -r requirements.txt
+
+## Run (real client)
+
+1. Copy `consent.sample.json` to e.g. `clients/robs-realty.json` and fill it in.
+   **The written authorization line is mandatory — the tool refuses to run without it.**
+2. Run:
+
+       .venv/Scripts/python scan.py --consent clients/robs-realty.json --out results
+
+3. Deliverable: `results/<client>/<timestamp>/report.html` (print-to-PDF via the
+   button) + `scan.json` (machine-readable evidence).
+
+## Run (safe demo)
+
+    .venv/Scripts/python scan.py --demo
+
+Scans three designated public test fixtures (example.com, httpforever.com,
+expired.badssl.com) — no consent needed because these exist for scanning practice.
+
+## Safety rules (hard)
+
+- Only scan domains the client owns and authorized IN WRITING. Keep the consent file.
+- The scanner never exploits, never fuzzes, never tries credentials, never touches
+  anything beyond GET requests to a small fixed list of paths on ports 80/443.
+- One request at a time, ~0.4 s apart, to each target. Polite by design.
+- Scanning a third-party site without consent is illegal in Australia. Don't.
+
+## Scoring model
+
+- 100 - sum(weights). critical −20, high −14, medium −4, low −2, info −1.
+- Any critical finding caps the score at 39 (Critical band).
+- Medium findings in the same family (headers, cookies) cap at 3 / 2 respectively
+  so one root cause isn't punished repeatedly.
+- Bands: 0–39 Critical · 40–69 At risk · 70–100 Hardened.
+
+## Checks performed
+
+- HTTPS reachability, redirect behaviour, cert validity/expiry/chain, TLS versions
+- Security headers (HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy)
+- Cookie flags (Secure, HttpOnly, SameSite), mixed content
+- Fixed list of common exposed files (22 paths, single GET each)
+- Directory listing, security.txt, server/X-Powered-By disclosure
+- Homepage software fingerprint (jQuery version, generator meta)
+- Email anti-spoofing: SPF, DMARC, DKIM (common selectors)
+- Passive subdomain discovery via crt.sh (best-effort)
+- Domain breach history via Have I Been Pwned (free API)

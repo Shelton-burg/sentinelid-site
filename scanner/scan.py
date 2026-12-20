@@ -1,0 +1,644 @@
+#!/usr/bin/env python3
+"""
+SentinelID external assessment scanner.
+
+Authorization-only, non-destructive. Scans ONLY the domains listed in a
+consent file (see consent.sample.json). No exploitation, no fuzzing, no
+credential attacks, no port scanning beyond 80/443, polite rate limiting.
+
+Usage:
+  .venv/Scripts/python scan.py --consent client.json --out results
+  .venv/Scripts/python scan.py --demo            # scans built-in safe fixtures
+
+Produces: results/<slug>/<timestamp>/scan.json + report.html (branded deliverable).
+"""
+import argparse, json, re, socket, ssl, sys, time
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+
+import requests
+from cryptography import x509
+from cryptography.hazmat.backends import default_backend
+import urllib3
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+try:
+    import dns.resolver
+    HAS_DNS = True
+except Exception:
+    HAS_DNS = False
+
+UA = "SentinelID-Scanner/1.0 (authorized security assessment; contact: hello@sentinelid.com)"
+TIMEOUT = 12
+DELAY = 0.4          # seconds between requests to the same target
+MAX_EXPOSURE_PATHS = 22
+
+# ----------------------------------------------------------------- scoring model
+# Deduction weights per severity. Score = max(0, 100 - sum(deductions)).
+# Critical findings additionally cap the total at 39 (Critical band) if any exist.
+WEIGHT = {"critical": 20, "high": 14, "medium": 4, "low": 2, "info": 1}
+# Same-family medium findings cap (avoid punishing one root cause repeatedly).
+FAMILY_CAP = {"headers": 3, "cookies": 2}
+BANDS = [(0, 39, "Critical"), (40, 69, "At risk"), (70, 100, "Hardened")]
+
+EXPOSURE_PATHS = [
+    "/.git/config", "/.env", "/.aws/credentials", "/.htaccess",
+    "/wp-config.php", "/wp-config.php.bak", "/wp-config.php.save",
+    "/backup.sql", "/backup.zip", "/backup.tar.gz", "/db.sql",
+    "/phpinfo.php", "/server-status", "/server-info", "/config.php",
+    "/.DS_Store", "/web.config", "/crossdomain.xml",
+]
+
+DEMO_TARGETS = [
+    # Designated, scan-safe public test fixtures:
+    {"client_name": "DEMO — Example (hardened reference)", "scope": ["example.com"]},
+    {"client_name": "DEMO — HTTP-forever (no TLS)", "scope": ["httpforever.com"]},
+    {"client_name": "DEMO — BadSSL expired-cert", "scope": ["expired.badssl.com"]},
+]
+
+# ----------------------------------------------------------------- http plumbing
+class TargetError(Exception):
+    pass
+
+def http_get(url, scheme_hint=None, allow_redirects=False, verify=True):
+    """GET a URL with one retry (transient resets are common on real hosts).
+    Returns requests.Response or None on connection failure."""
+    s = requests.Session()
+    s.headers["User-Agent"] = UA
+    s.max_redirects = 0
+    for attempt in range(2):
+        try:
+            r = s.get(url, timeout=TIMEOUT, allow_redirects=allow_redirects, verify=verify)
+            return r
+        except requests.exceptions.SSLError:
+            # retry without verification to capture cert/body info
+            try:
+                return s.get(url, timeout=TIMEOUT, allow_redirects=allow_redirects, verify=False)
+            except Exception:
+                return None
+        except Exception:
+            if attempt == 0:
+                time.sleep(1.0)
+    return None
+
+def add_finding(findings, severity, category, family, title, asset, evidence, remediation):
+    findings.append({
+        "severity": severity, "category": category, "family": family,
+        "title": title, "asset": asset, "evidence": evidence,
+        "remediation": remediation,
+    })
+
+# ----------------------------------------------------------------- checks
+def _openssl_handshake(host, ver_flag):
+    import shutil, subprocess
+    if shutil.which("openssl") is None:
+        return False
+    try:
+        p = subprocess.run(
+            ["openssl", "s_client", ver_flag, "-connect", f"{host}:443",
+             "-servername", host],
+            input=b"", capture_output=True, timeout=15)
+    except Exception:
+        return False
+    return b"Server certificate" in p.stdout
+
+def classify_https_failure(host):
+    """If HTTPS is unreachable from our client, classify WHY via the openssl CLI.
+    Returns a human-readable classification string, or None (generic)."""
+    for ver in ("-tls1", "-tls1_1"):
+        if _openssl_handshake(host, ver):
+            return f"server only negotiates legacy TLS {ver.lstrip('-').upper()}; modern browsers and clients refuse it"
+    if _openssl_handshake(host, "-tls1_2"):
+        return ("TLS negotiates only with lenient clients (expired certificate, "
+                "SHA-1 signatures or legacy cipher configuration) — modern "
+                "browsers and clients refuse the handshake")
+    return None
+
+def check_reachability(host):
+    """Try HTTPS then HTTP. Returns dict describing the site's primary scheme."""
+    res = {"https_ok": False, "http_ok": False, "redirects_to_https": False,
+           "primary": None, "tls_error": None}
+    r = http_get(f"https://{host}/")
+    if r is not None:
+        res["https_ok"] = True
+        res["primary"] = "https"
+    else:
+        # distinguish TLS failure from other failure via raw handshake
+        try:
+            ctx = ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            with socket.create_connection((host, 443), timeout=8) as s:
+                with ctx.wrap_socket(s, server_hostname=host):
+                    pass  # handshake alone is the test — do NOT wait for app data
+            res["tls_error"] = "tls_handshake_failed"
+        except Exception as e:
+            res["tls_error"] = str(e)[:120]
+    r = http_get(f"http://{host}/")
+    if r is not None:
+        res["http_ok"] = True
+        if res["primary"] is None:
+            res["primary"] = "http"
+        # redirect to https?
+        if r.status_code in (301, 302, 307, 308):
+            loc = r.headers.get("Location", "")
+            if loc.lower().startswith("https://"):
+                res["redirects_to_https"] = True
+    return res
+
+def _raw_capture(host, ctx):
+    """Raw TLS handshake with the given context; returns DER cert or raises."""
+    with socket.create_connection((host, 443), timeout=8) as s:
+        with ctx.wrap_socket(s, server_hostname=host) as ss:
+            return ss.getpeercert(binary_form=True)
+
+def fetch_cert(host):
+    """Extract certificate details (works even for expired/mismatched certs and
+    servers that only speak legacy TLS — the capture context negotiates down)."""
+    out = {"present": False}
+    capture = ssl.create_default_context()
+    capture.check_hostname = False
+    capture.verify_mode = ssl.CERT_NONE
+    try:
+        capture.minimum_version = ssl.TLSVersion.TLSv1  # accept legacy TLS for capture only
+    except Exception:
+        pass
+    der = None
+    for ctx in (capture, ssl.create_default_context()):
+        try:
+            der = _raw_capture(host, ctx)
+            break
+        except Exception as e:
+            out.setdefault("error", str(e)[:160])
+    if der is None:
+        return out
+    try:
+        cert = x509.load_der_x509_certificate(der, default_backend())
+        now = datetime.now(timezone.utc)
+        out.update({
+            "present": True,
+            "subject": cert.subject.rfc4514_string(),
+            "issuer": cert.issuer.rfc4514_string(),
+            "not_before": cert.not_valid_before_utc.isoformat(),
+            "not_after": cert.not_valid_after_utc.isoformat(),
+            "days_left": (cert.not_valid_after_utc - now).days,
+            "expired": cert.not_valid_after_utc < now,
+            "not_yet_valid": cert.not_valid_before_utc > now,
+        })
+        try:
+            san = cert.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
+            out["sans"] = [str(n.value) for n in san]
+        except x509.ExtensionNotFound:
+            out["sans"] = []
+        # verified chain/hostname attempt (fails for expired/mismatched/self-signed)
+        try:
+            ctx2 = ssl.create_default_context()
+            with socket.create_connection((host, 443), timeout=8) as s:
+                with ctx2.wrap_socket(s, server_hostname=host):
+                    out["chain_valid"] = True
+        except ssl.SSLCertVerificationError as e:
+            out["chain_valid"] = False
+            out["chain_error"] = str(e)[:160]
+        except Exception as e:
+            out["chain_valid"] = False
+            out["chain_error"] = str(e)[:160]
+        if "chain_valid" not in out:
+            out["chain_valid"] = True
+    except Exception as e:
+        out["error"] = str(e)[:160]
+    return out
+
+def check_tls_versions(host):
+    """Which TLS versions does the server accept? Older = weaker."""
+    versions = {}
+    specs = []
+    for name, attr in (("tls1.0", "TLSv1"), ("tls1.1", "TLSv1_1"),
+                       ("tls1.2", "TLSv1_2"), ("tls1.3", "TLSv1_3")):
+        if hasattr(ssl.TLSVersion, attr):
+            specs.append((name, getattr(ssl.TLSVersion, attr)))
+    for name, ver in specs:
+        try:
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            ctx.minimum_version = ver
+            ctx.maximum_version = ver
+            with socket.create_connection((host, 443), timeout=6) as s:
+                with ctx.wrap_socket(s, server_hostname=host):
+                    versions[name] = True
+        except Exception:
+            versions[name] = False
+    return versions
+
+def check_headers(host, find):
+    r = http_get(f"https://{host}/") or http_get(f"http://{host}/")
+    if r is None:
+        return
+    h = r.headers
+    def has(k): return k.lower() in {x.lower() for x in h}
+    if not has("Strict-Transport-Security"):
+        add_finding(find, "medium", "TLS/headers", "headers",
+                    "HTTP Strict Transport Security (HSTS) missing",
+                    host, "No Strict-Transport-Security header on response.",
+                    "Add HSTS (e.g. 'max-age=31536000; includeSubDomains') once HTTPS is solid.")
+    if not has("Content-Security-Policy"):
+        add_finding(find, "medium", "TLS/headers", "headers",
+                    "Content Security Policy (CSP) missing",
+                    host, "No Content-Security-Policy header.",
+                    "Add a CSP that allows only the scripts/styles your site uses.")
+    if not (has("X-Frame-Options") or ("content-security-policy" in h and "frame-ancestors" in h.get("Content-Security-Policy", ""))):
+        add_finding(find, "medium", "TLS/headers", "headers",
+                    "Clickjacking protection missing",
+                    host, "No X-Frame-Options and no frame-ancestors CSP directive.",
+                    "Add X-Frame-Options: SAMEORIGIN or frame-ancestors 'self'.")
+    if not has("X-Content-Type-Options"):
+        add_finding(find, "low", "TLS/headers", "headers",
+                    "X-Content-Type-Options missing",
+                    host, "Header absent (MIME sniffing allowed).",
+                    "Add X-Content-Type-Options: nosniff.")
+    if not has("Referrer-Policy"):
+        add_finding(find, "low", "TLS/headers", "headers",
+                    "Referrer-Policy missing",
+                    host, "Header absent.",
+                    "Add Referrer-Policy: strict-origin-when-cross-origin.")
+    if "Server" in h:
+        v = h.get("Server", "")
+        specific = re.sub(r"[0-9.]+", "x", v)
+        if re.search(r"[/ ]\d", v) and "cloudflare" not in v.lower():
+            add_finding(find, "medium", "disclosure", "server",
+                        "Server header discloses software version",
+                        host, f"Server: {v}",
+                        "Suppress or genericise the Server header.")
+        else:
+            add_finding(find, "low", "disclosure", "server",
+                        "Server header present", host, f"Server: {v}",
+                        "Suppress if practical — every fingerprint helps an attacker.")
+    if "X-Powered-By" in h:
+        add_finding(find, "low", "disclosure", "server",
+                    "X-Powered-By discloses technology stack",
+                    host, f"X-Powered-By: {h.get('X-Powered-By')}",
+                    "Remove the X-Powered-By header.")
+    # cookies
+    for c in r.cookies:
+        name, is_session = c.name.lower(), any(k in c.name.lower() for k in ("sess", "token", "auth", "wordpress", "login"))
+        if c.secure is not True:
+            add_finding(find, "medium" if is_session else "low", "TLS/cookies", "cookies",
+                        "Cookie without Secure flag", f"{host} ({c.name})",
+                        f"Set-Cookie: {c.name} lacks 'Secure'.",
+                        "Set the Secure flag on all cookies.")
+        if c._rest.get("HttpOnly") is not True:
+            add_finding(find, "medium" if is_session else "low", "TLS/cookies", "cookies",
+                        "Cookie without HttpOnly flag", f"{host} ({c.name})",
+                        f"Set-Cookie: {c.name} lacks 'HttpOnly'.",
+                        "Set the HttpOnly flag on all cookies.")
+        if is_session and not c._rest.get("samesite"):
+            add_finding(find, "low", "TLS/cookies", "cookies",
+                        "Session cookie lacks SameSite", f"{host} ({c.name})",
+                        "No SameSite attribute on a session cookie.",
+                        "Set SameSite=Lax or Strict on session cookies.")
+    # mixed content
+    if r.text:
+        mixed = re.findall(r"""(?:src|href)=["']http://(?!127\.0\.0\.1|localhost)""", r.text[:200000])
+        if mixed:
+            add_finding(find, "low", "TLS/mixed", "mixed",
+                        "Mixed content: page loads resources over plain HTTP",
+                        host, f"{len(mixed)} http:// reference(s) on an HTTPS page.",
+                        "Load all sub-resources over HTTPS; enable HSTS.")
+
+def check_exposures(host, find):
+    base_https, base_http = f"https://{host}", f"http://{host}"
+    r0 = http_get(f"{base_https}/") or http_get(f"{base_http}/")
+    if r0 is None:
+        return
+    # directory listing heuristic on '/'
+    if "index of /" in r0.text[:5000].lower():
+        add_finding(find, "medium", "exposure", "listing",
+                    "Directory listing enabled on site root",
+                    host, "Root page contains an auto-generated 'Index of' listing.",
+                    "Disable directory auto-indexing in the web server config.")
+    # security.txt (positive control)
+    st = http_get(f"{base_https}/.well-known/security.txt")
+    if st is None or st.status_code != 200:
+        add_finding(find, "info", "disclosure", "securitytxt",
+                    "No security.txt", host,
+                    "No /.well-known/security.txt (or not reachable over HTTPS).",
+                    "Publish security.txt with a security contact — researchers then report to you first.")
+    for path in EXPOSURE_PATHS:
+        time.sleep(DELAY)
+        r = http_get(f"{base_https}{path}") or http_get(f"{base_http}{path}")
+        if r is None or r.status_code != 200:
+            continue
+        body_head = (r.text or "")[:300]
+        looks_real = not any(marker in body_head.lower() for marker in
+                             ("<html", "<!doctype", "not found", "404", "page not found"))
+        if path in ("/.git/config", "/.env", "/.aws/credentials", "/config.php",
+                    "/wp-config.php", "/wp-config.php.bak", "/wp-config.php.save",
+                    "/backup.sql", "/backup.zip", "/backup.tar.gz", "/db.sql"):
+            if looks_real or len(r.content) > 400:
+                add_finding(find, "critical", "exposure", "secrets",
+                            f"Exposed sensitive file: {path}",
+                            f"{host}{path}",
+                            f"HTTP 200, {len(r.content)} bytes returned.",
+                            "Remove the file from the web root immediately and rotate any credentials in it.")
+            else:
+                add_finding(find, "high", "exposure", "secrets",
+                            f"Path returns 200: {path}",
+                            f"{host}{path}",
+                            f"HTTP 200 ({len(r.content)} bytes) — verify contents.",
+                            "Confirm whether real data is exposed and remove it.")
+        elif path in ("/phpinfo.php", "/server-status", "/server-info"):
+            add_finding(find, "high", "disclosure", "server",
+                        f"Server information page exposed: {path}",
+                        f"{host}{path}", "HTTP 200.",
+                        "Disable these pages in production.")
+        elif path == "/.htaccess":
+            add_finding(find, "medium", "exposure", "secrets",
+                        ".htaccess downloadable", f"{host}{path}",
+                        "HTTP 200.", "Block access to dot-files at the server level.")
+        elif path in ("/web.config", "/crossdomain.xml", "/.DS_Store"):
+            add_finding(find, "low", "exposure", "secrets",
+                        f"Config/system file reachable: {path}",
+                        f"{host}{path}", "HTTP 200.",
+                        "Block access to dot-files and config files.")
+    # software fingerprinting on the homepage
+    body = r0.text or ""
+    m = re.search(r"jquery[^\"']*?(\d+\.\d+\.\d+)", body, re.I)
+    if m:
+        ver = m.group(1)
+        add_finding(find, "medium" if ver < "3.5.0" else "info", "software", "versions",
+                    f"jQuery {ver} detected",
+                    host, f"Script reference to jQuery {ver}.",
+                    "Upgrade to a current supported version." if ver < "3.5.0" else "Keep updated.")
+    mg = re.search(r'<meta name="generator" content="([^"]+)"', body, re.I)
+    if mg:
+        add_finding(find, "low", "software", "versions",
+                    "CMS generator meta discloses version",
+                    host, f"Generator: {mg.group(1)}",
+                    "Remove the generator meta tag.")
+
+def check_email(host, find):
+    domain = host
+    if not HAS_DNS:
+        add_finding(find, "info", "email", "dns", "DNS checks skipped (dnspython unavailable)",
+                    domain, "", "")
+        return
+    def txt(name):
+        try:
+            ans = dns.resolver.resolve(name, "TXT", lifetime=6)
+            return "".join(str(r) for r in ans)
+        except Exception:
+            return None
+    spf = txt(domain)
+    if spf is None:
+        add_finding(find, "high", "email", "spoofing",
+                    "SPF record missing — your domain can be spoofed in email",
+                    domain, "No TXT SPF record found.",
+                    "Publish an SPF record listing only mail senders you use.")
+    dmarc = txt(f"_dmarc.{domain}")
+    if dmarc is None:
+        add_finding(find, "high", "email", "spoofing",
+                    "DMARC missing — email impersonation undefended",
+                    domain, "No TXT record at _dmarc.",
+                    "Publish DMARC (start p=none, move to quarantine/reject).")
+    elif "p=none" in dmarc.lower():
+        add_finding(find, "low", "email", "spoofing",
+                    "DMARC policy is p=none (monitoring only)",
+                    domain, f"DMARC: {dmarc[:120]}",
+                    "Tighten DMARC to p=quarantine or p=reject once legitimate mail passes.")
+    dkim_found = False
+    for sel in ("default", "google", "selector1", "selector2", "s1", "mail", "dkim"):
+        if txt(f"{sel}._domainkey.{domain}"):
+            dkim_found = True
+            break
+    if not dkim_found:
+        add_finding(find, "low", "email", "spoofing",
+                    "No DKIM signing detected on common selectors",
+                    domain, "No TXT at common DKIM selectors.",
+                    "Enable DKIM signing in your mail provider and publish the record.")
+
+def check_subdomains(host, find):
+    try:
+        r = requests.get(f"https://crt.sh/?q=%25.{host}&output=json",
+                         headers={"User-Agent": UA}, timeout=25)
+        if r.status_code != 200:
+            raise ValueError("non-200")
+        certs = r.json()
+    except Exception:
+        return  # passive best-effort; no finding if the service is unreachable
+    names, seen = [], set()
+    for c in certs:
+        for nv in c.get("name_value", "").split("\n"):
+            nv = nv.strip().lower().lstrip("*.")
+            if nv.endswith(host) and nv not in seen and " " not in nv:
+                seen.add(nv)
+                names.append(nv)
+    names.sort()
+    if not names:
+        return
+    # spot-check discovered subdomains for HTTP-only exposure (cap 8, polite)
+    http_only = []
+    for n in names[:8]:
+        time.sleep(DELAY)
+        rh = http_get(f"https://{n}/")
+        if rh is None:
+            rh = http_get(f"http://{n}/")
+            if rh is not None:
+                http_only.append(n)
+    if http_only:
+        add_finding(find, "medium", "exposure", "subdomains",
+                    "Subdomain(s) reachable without HTTPS",
+                    host, f"Discovered via certificate transparency: {', '.join(http_only[:5])}",
+                    "Put HTTPS on every subdomain or retire the ones you don't use.")
+    if len(names) > 25:
+        add_finding(find, "info", "exposure", "subdomains",
+                    "Large public subdomain footprint",
+                    host, f"{len(names)} names visible in certificate transparency.",
+                    "Retire unused subdomains — every live host is attack surface.")
+    add_finding(find, "info", "exposure", "subdomains",
+                "Subdomain discovery (certificate transparency)",
+                host, f"{len(names)} name(s): {', '.join(names[:12])}{'…' if len(names)>12 else ''}",
+                "Review these hosts; anything unused should be taken offline.")
+
+def check_breaches(host, find):
+    try:
+        r = requests.get(f"https://haveibeenpwned.com/api/v3/breacheddomain/{host}",
+                         headers={"User-Agent": "SentinelID-Assessment"}, timeout=15)
+    except Exception:
+        return
+    if r.status_code == 404:
+        return  # none
+    if r.status_code == 429:
+        add_finding(find, "info", "breaches", "hibp",
+                    "Breach check rate-limited (retry later)", host, "HIBP returned 429.", "")
+        return
+    if r.status_code != 200:
+        return
+    try:
+        breaches = r.json()
+    except Exception:
+        return
+    top = breaches[:3]
+    desc = "; ".join(f"{b.get('Name')} ({b.get('BreachDate','?')})" for b in top)
+    add_finding(find, "high", "breaches", "hibp",
+                f"Domain appears in {len(breaches)} known breach(es)",
+                host, f"e.g. {desc}{'…' if len(breaches)>3 else ''}",
+                "Reset any breached credentials, enable MFA everywhere, and check what data was exposed.")
+
+# ----------------------------------------------------------------- scoring
+def compute_score(findings):
+    counts = {"critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0}
+    fam_counts = {}
+    deductions = 0
+    for f in findings:
+        sev = f["severity"]
+        if sev == "medium" and f["family"] in FAMILY_CAP:
+            fam_counts[f["family"]] = fam_counts.get(f["family"], 0) + 1
+            if fam_counts[f["family"]] > FAMILY_CAP[f["family"]]:
+                continue
+        counts[sev] += 1
+        deductions += WEIGHT[sev]
+    score = max(0, 100 - deductions)
+    capped = False
+    if counts["critical"] > 0:
+        capped = score > 39
+        score = min(score, 39)
+    band = next(b for lo, hi, b in BANDS if lo <= score <= hi)
+    rows = []
+    for s, n in counts.items():
+        if n:
+            rows.append({"severity": s.upper(), "count": n,
+                         "weight": f"−{WEIGHT[s]} each",
+                         "subtotal": f"−{n * WEIGHT[s]}"})
+    rows.append({"severity": "TOTAL", "count": sum(counts.values()), "weight": "",
+                 "subtotal": f"{score} / 100"})
+    return {"value": score, "band": band, "deductions": rows, "counts": counts,
+            "arith": 100 - deductions, "capped": capped}
+
+# ----------------------------------------------------------------- orchestration
+def scan_target(consent):
+    client = consent["client_name"]
+    results = []
+    details = {}
+    for domain in consent["scope"]:
+        host = domain.replace("https://", "").replace("http://", "").split("/")[0].lower()
+        details[host] = {}
+        time.sleep(DELAY)
+        details[host]["reachability"] = check_reachability(host)
+        reach = details[host]["reachability"]
+        if reach["primary"] is None:
+            reason = classify_https_failure(host)
+            if reason:
+                add_finding(results, "critical", "TLS", "https",
+                            f"HTTPS unreachable — {reason}", host,
+                            "Connection verified against the server directly.",
+                            "Upgrade the server to TLS 1.2+ with a valid, modern certificate chain.")
+            else:
+                add_finding(results, "critical", "reachability", "unreachable",
+                            "Target unreachable", host, "Neither HTTP nor HTTPS responded.",
+                            "Confirm the domain resolves and the site is up.")
+            continue
+        if reach["primary"] == "http":
+            if not reach["redirects_to_https"]:
+                add_finding(results, "critical", "TLS", "https",
+                            "Site served over plain HTTP with no HTTPS redirect",
+                            host, "HTTP reachable; HTTPS not. Credentials and traffic in cleartext.",
+                            "Enable TLS everywhere and 301-redirect all HTTP to HTTPS.")
+            else:
+                add_finding(results, "high", "TLS", "https",
+                            "HTTPS not directly reachable (HTTP redirects only)",
+                            host, "Direct HTTPS connection failed.",
+                            "Ensure the server terminates TLS directly.")
+        if reach["https_ok"]:
+            details[host]["cert"] = fetch_cert(host)
+            cert = details[host]["cert"]
+            if cert.get("present"):
+                if cert.get("expired"):
+                    add_finding(results, "critical", "TLS", "cert",
+                                "TLS certificate has EXPIRED", host,
+                                f"Not after: {cert['not_after']}",
+                                "Renew immediately and enable auto-renewal.")
+                elif cert.get("not_yet_valid"):
+                    add_finding(results, "high", "TLS", "cert",
+                                "TLS certificate not yet valid", host,
+                                f"Not before: {cert['not_before']}",
+                                "Fix the clock or install the correct certificate.")
+                elif cert.get("days_left", 0) <= 14:
+                    add_finding(results, "high", "TLS", "cert",
+                                f"TLS certificate expires in {cert['days_left']} day(s)",
+                                host, f"Not after: {cert['not_after']}",
+                                "Renew now; enable auto-renewal.")
+                if cert.get("chain_valid") is False and not (cert.get("expired") or cert.get("not_yet_valid")):
+                    add_finding(results, "high", "TLS", "cert",
+                                "Certificate chain validation failed",
+                                host, cert.get("chain_error", "Verification failed."),
+                                "Fix the chain (missing intermediate or untrusted issuer).")
+            details[host]["tls_versions"] = check_tls_versions(host)
+            for v, ok in details[host]["tls_versions"].items():
+                if ok and v in ("tls1.0", "tls1.1"):
+                    add_finding(results, "medium", "TLS", "tlsver",
+                                f"Server accepts legacy {v.upper()}",
+                                host, f"{v.upper()} handshake succeeded.",
+                                "Disable TLS 1.0/1.1 and require TLS 1.2+.")
+            check_headers(host, results)
+            check_exposures(host, results)
+        check_email(host, results)
+        check_subdomains(host, results)
+        check_breaches(host, results)
+    score = compute_score(results)
+    return {
+        "client": client,
+        "targets": details,
+        "findings": results,
+        "score": score,
+        "scanned_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+# ----------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser(description="SentinelID authorization-only assessment scanner")
+    ap.add_argument("--consent", help="path to consent JSON (see consent.sample.json)")
+    ap.add_argument("--out", default="results", help="output directory")
+    ap.add_argument("--demo", action="store_true", help="scan built-in safe fixtures")
+    args = ap.parse_args()
+
+    if args.demo:
+        for t in DEMO_TARGETS:
+            consent = {"client_name": t["client_name"], "scope": t["scope"],
+                       "authorization": "DEMO — designated public test fixture",
+                       "demo": True}
+            run_and_save(consent, args.out)
+        return 0
+
+    if not args.consent:
+        ap.error("a --consent file is required (authorization-only tool)")
+    consent = json.loads(Path(args.consent).read_text(encoding="utf-8"))
+    if not consent.get("scope"):
+        ap.error("consent file must list at least one domain in 'scope'")
+    if not consent.get("authorization"):
+        ap.error("consent file must record the written authorization")
+    run_and_save(consent, args.out)
+    return 0
+
+def run_and_save(consent, out_dir):
+    slug = re.sub(r"[^a-z0-9]+", "-", consent["client_name"].lower()).strip("-")[:40]
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    d = Path(out_dir) / slug / stamp
+    d.mkdir(parents=True, exist_ok=True)
+    print(f"[*] Scanning {consent['scope']} for {consent['client_name']} (authorization: {consent.get('authorization','?')[:60]}...)")
+    data = scan_target(consent)
+    (d / "scan.json").write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
+    print(f"[*] Findings: {data['score']['counts']}")
+    print(f"[*] Score: {data['score']['value']}/100 — {data['score']['band']}")
+    try:
+        from report import render_report
+        html = render_report(data)
+        (d / "report.html").write_text(html, encoding="utf-8")
+        print(f"[*] Report: {d / 'report.html'}")
+    except Exception as e:
+        print(f"[!] report generation failed: {e}")
+    return d
+
+if __name__ == "__main__":
+    sys.exit(main())
