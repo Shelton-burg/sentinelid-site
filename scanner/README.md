@@ -62,6 +62,13 @@ expired.badssl.com) — no consent needed because these exist for scanning pract
   presence + light content checks (references "personal information", NDB scheme, OAIC),
   and terms/terms-of-trade presence. A missing privacy policy is a HIGH finding — its own
   penalty tier (Privacy Act s 13K, up to ~$364K) even without a breach.
+- **Open-redirect probe** (new): GET-only, benign IANA-reserved destination
+  (`https://example.com/`), 20 common redirect params. Flags a 3xx (or JS redirect) to
+  an EXTERNAL domain as a medium finding. Never sends a malicious-looking URL.
+- **Deep subdomain scanning** (new, opt-in): set `"include_subdomains": true` in the
+  consent file ONLY when written authorization covers all subdomains. Each subdomain
+  found via crt.sh then gets the full passive suite (reachability, cert, TLS versions,
+  headers), capped at 12, rate-limited.
 
 ## Continuous monitoring (`monitor.py`)
 

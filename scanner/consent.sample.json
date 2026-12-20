@@ -2,5 +2,6 @@
   "client_name": "ACME Pty Ltd",
   "scope": ["www.acme.com.au"],
   "authorization": "Written authorization received from <owner name> on <date> (email: <ref>). Scope: external web assessment of the listed domain(s) only.",
-  "notes": "Optional notes: anything the client wants excluded, slow sites, maintenance windows."
+  "include_subdomains": false,
+  "notes": "Optional notes: anything the client wants excluded, slow sites, maintenance windows. Set include_subdomains to true ONLY when the written authorization explicitly covers all subdomains of the listed domain(s) — it runs the full passive check suite on each subdomain found via certificate transparency."
 }

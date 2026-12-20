@@ -67,7 +67,9 @@ def http_get(url, scheme_hint=None, allow_redirects=False, verify=True):
     Returns requests.Response or None on connection failure."""
     s = requests.Session()
     s.headers["User-Agent"] = UA
-    s.max_redirects = 0
+    # NOTE: never set s.max_redirects — a 0/absent value makes requests raise
+    # TooManyRedirects on ANY 3xx even when allow_redirects=False, which breaks
+    # every check that must SEE the redirect (HTTP→HTTPS detection, open-redirect).
     for attempt in range(2):
         try:
             r = s.get(url, timeout=TIMEOUT, allow_redirects=allow_redirects, verify=verify)
@@ -525,7 +527,7 @@ def check_email(host, find):
                     domain, "No TXT at common DKIM selectors.",
                     "Enable DKIM signing in your mail provider and publish the record.")
 
-def check_subdomains(host, find):
+def check_subdomains(host, find, deep=False):
     try:
         r = requests.get(f"https://crt.sh/?q=%25.{host}&output=json",
                          headers={"User-Agent": UA}, timeout=25)
@@ -538,7 +540,12 @@ def check_subdomains(host, find):
     for c in certs:
         for nv in c.get("name_value", "").split("\n"):
             nv = nv.strip().lower().lstrip("*.")
-            if nv.endswith(host) and nv not in seen and " " not in nv:
+            # MUST be a proper hostname AND an actual subdomain (label boundary):
+            # "foo.example.com" yes · "notexample.com" no · "user@example.com" no
+            # (crt.sh also returns S/MIME email cert names and sibling domains).
+            if nv not in seen and " " not in nv and "@" not in nv \
+                    and re.match(r"^[a-z0-9.-]+$", nv) \
+                    and (nv == host or nv.endswith("." + host)):
                 seen.add(nv)
                 names.append(nv)
     names.sort()
@@ -567,6 +574,89 @@ def check_subdomains(host, find):
                 "Subdomain discovery (certificate transparency)",
                 host, f"{len(names)} name(s): {', '.join(names[:12])}{'…' if len(names)>12 else ''}",
                 "Review these hosts; anything unused should be taken offline.")
+    # Deep pass: when the consent explicitly authorizes "include_subdomains",
+    # run the full passive check suite on each discovered subdomain (cap 12, polite).
+    if deep:
+        for n in names[:12]:
+            if n == host:
+                continue
+            time.sleep(DELAY)
+            reach = check_reachability(n)
+            if reach["primary"] is None:
+                add_finding(find, "info", "subdomain", "deep",
+                            f"Subdomain {n} unreachable",
+                            n, "Discovered in certificate transparency; no HTTP/HTTPS response.",
+                            "Confirm whether this host is still in use; retire if not.")
+                continue
+            if reach["https_ok"]:
+                cert = fetch_cert(n)
+                if cert.get("present"):
+                    if cert.get("expired"):
+                        add_finding(find, "high", "TLS", "cert",
+                                    f"Subdomain {n} certificate EXPIRED",
+                                    n, f"Not after: {cert['not_after']}",
+                                    "Renew immediately.")
+                    elif cert.get("days_left", 0) <= 14:
+                        add_finding(find, "high", "TLS", "cert",
+                                    f"Subdomain {n} certificate expires in {cert['days_left']} day(s)",
+                                    n, f"Not after: {cert['not_after']}",
+                                    "Renew now; enable auto-renewal.")
+                tls_versions = check_tls_versions(n)
+                for v, ok in tls_versions.items():
+                    if ok and v in ("tls1.0", "tls1.1"):
+                        add_finding(find, "medium", "TLS", "tlsver",
+                                    f"Subdomain {n} accepts legacy {v.upper()}",
+                                    n, f"{v.upper()} handshake succeeded.",
+                                    "Disable TLS 1.0/1.1.")
+            check_headers(n, find)
+
+def check_open_redirect(host, find):
+    """Open-redirect probe — non-destructive, GET-only, benign destination.
+
+    An open redirect lets an attacker bounce a victim off the client's own domain
+    to a hostile one (phishing) while the victim believes they're still on the
+    client's site. We probe common redirect parameters with the IANA-reserved
+    test destination https://example.com/ — never a malicious-looking URL, never
+    anything that could actually exfiltrate. A 3xx (or JS/meta refresh) to an
+    EXTERNAL domain is a real finding.
+    """
+    base_https, base_http = f"https://{host}", f"http://{host}"
+    r0 = http_get(f"{base_https}/") or http_get(f"{base_http}/")
+    if r0 is None:
+        return
+    from urllib.parse import urlparse as _up
+    host_root = host.split(".")[-2:] if host.count(".") >= 1 else [host]
+    host_root = ".".join(host_root)
+    params = ["url", "returnUrl", "returnTo", "return", "redirect", "redirect_uri",
+              "next", "continue", "dest", "destination", "r", "u", "target", "go",
+              "link", "out", "redirect_to", "return_url", "callback", "cb", "forward"]
+    external_targets = []
+    for p in params:
+        time.sleep(DELAY)
+        probe_url = f"{base_https}/?{p}=https%3A%2F%2Fexample.com%2F"
+        r = http_get(probe_url, allow_redirects=False) or http_get(f"{base_http}/?{p}=https%3A%2F%2Fexample.com%2F", allow_redirects=False)
+        if r is None:
+            continue
+        loc = (r.headers.get("Location") or "").strip()
+        if r.status_code in (301, 302, 303, 307, 308) and loc:
+            try:
+                target_domain = _up(loc).netloc.lower()
+            except Exception:
+                target_domain = ""
+            # external = not our host, and looks like a real domain
+            if target_domain and not target_domain.endswith(host_root) and "." in target_domain:
+                external_targets.append(f"{p} → {loc[:80]}")
+        elif r.status_code == 200 and r.text:
+            # JS/meta-refresh redirects (less common, still real)
+            m = re.search(r'(?:location\.href|window\.location|location\.replace)\s*=\s*["\'](https?://[^"\']+example\.com[^"\']*)["\']', r.text[:100000], re.I)
+            if m:
+                external_targets.append(f"{p} → {m.group(1)[:80]}")
+    if external_targets:
+        add_finding(find, "medium", "exposure", "redirect",
+                    "Open redirect detected (user can be bounced to an external site)",
+                    host,
+                    "Confirmed on: " + "; ".join(sorted(set(external_targets))[:4]),
+                    "Validate/whitelist redirect destinations server-side, or remove the redirect handler.")
 
 def check_privacy_compliance(host, find):
     """Privacy-policy / legal-presence checks — scan-able signals, NOT legal advice.
@@ -809,8 +899,9 @@ def scan_target(consent):
                                 "Enable TLS 1.3 — it removes legacy cipher fallback and improves performance.")
             check_headers(host, results)
             check_exposures(host, results)
+            check_open_redirect(host, results)
         check_email(host, results)
-        check_subdomains(host, results)
+        check_subdomains(host, results, deep=bool(consent.get("include_subdomains")))
         check_breaches(host, results)
         check_privacy_compliance(host, results)
     score = compute_score(results)
