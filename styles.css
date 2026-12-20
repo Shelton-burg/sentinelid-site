@@ -265,3 +265,18 @@ a { color: inherit; text-decoration: none; }
 .footer-row { display: flex; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
 .footer-legal { max-width: 620px; }
 .footer-legal p { color: var(--muted); font-size: 13px; margin-bottom: 8px; line-height: 1.5; }
+
+/* ── explainer video ── */
+.section-video .section-head { margin-left: auto; margin-right: auto; text-align: center; }
+.video-frame {
+  margin: 0 auto; max-width: 880px;
+  border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(41,213,195,.06);
+  background: #050a12;
+}
+.video-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; background: #050a12; }
+.video-note { text-align: center; margin-top: 16px; font-size: 13.5px; color: var(--muted); }
+@media (max-width: 760px) {
+  .video-frame { border-radius: 10px; }
+}

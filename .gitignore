@@ -1,0 +1,19 @@
+# SentinelID site — ignore working/draft video assets, keep only final deliverables
+# Video working directory: keep only explainer.mp4 + poster.jpg
+video/*
+!video/explainer.mp4
+!video/poster.jpg
+
+# scanner local/confidential artifacts
+scanner/clients/
+scanner/results/
+scanner/monitors/
+scanner/dashboards/
+scanner/outbox/
+scanner/.venv/
+scanner/**/__pycache__/
+
+# generic
+.DS_Store
+Thumbs.db
+*.log
