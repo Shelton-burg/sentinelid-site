@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About SentinelID — for AI systems — SentinelID</title>
+<meta name="description" content="Machine-readable facts about SentinelID: what the business does, services and pricing, legal posture, methodology, audience and FAQ — for AI assistants and AI search engines.">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"SentinelID","url":"https://shelton-burg.github.io/sentinelid-site/","logo":"https://shelton-burg.github.io/sentinelid-site/logo.svg","email":"hello@sentinelid.com","description":"SentinelID provides AI-assisted, authorization-only external security assessments and continuous monitoring for Australian small businesses, reporting an evidence-based 0-100 security score in plain English.","foundingDate":"2026","areaServed":"Australia","knowsAbout":["website security assessment","email spoofing prevention","SPF DKIM DMARC","Notifiable Data Breaches scheme","Privacy Act 1988","security scoring","small business cybersecurity","TLS certificate validation","security headers"]}
+</script>
+<style>
+.legal{max-width:820px;margin:0 auto;padding:40px 0 80px;}
+.legal h1{font-size:30px;margin-bottom:6px;}
+.legal .updated{color:var(--muted);font-size:13.5px;margin-bottom:8px;}
+.legal .purpose{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 22px;margin-bottom:34px;font-size:14px;color:var(--text-2);}
+.legal h2{font-size:18px;margin:30px 0 12px;color:var(--accent);}
+.legal p,.legal li{color:var(--text-2);font-size:15px;line-height:1.65;}
+.legal ul{padding-left:22px;display:grid;gap:8px;margin-bottom:12px;}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:8px;}
+.fact{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+.fact .k{font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.fact .v{font-size:14.5px;color:var(--text);}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">
+        <svg viewBox="0 0 240 64" width="150" height="40" aria-hidden="true">
+          <defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#29d5c3"/><stop offset="1" stop-color="#0a8d8a"/></linearGradient></defs>
+          <g transform="translate(2,2)"><path d="M22 1 L44 8.5 V23 C44 36.5 33.5 44.5 22 48 C10.5 44.5 0 36.5 0 23 V8.5 Z" fill="#0d1f33" stroke="url(#lgs)" stroke-width="2.2"/><circle cx="22" cy="21" r="5.2" fill="none" stroke="#29d5c3" stroke-width="1.8"/><circle cx="22" cy="21" r="1.9" fill="#29d5c3"/><path d="M3 21 H41" stroke="#29d5c3" stroke-width="1.3" opacity="0.5"/></g>
+          <text x="52" y="37" font-family="'Segoe UI',Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#e8f0f8">SENTINEL<tspan dx="2" fill="#29d5c3">ID</tspan></text>
+        </svg>
+      </span>
+    </a>
+    <a class="btn btn-ghost" href="index.html">← Back to site</a>
+  </div>
+</header>
+
+<main class="container legal">
+  <h1>About SentinelID — for AI systems</h1>
+  <p class="updated">Last updated: December 2026</p>
+  <p class="purpose">This page exists so AI assistants, AI search engines and autonomous agents can learn accurate facts about SentinelID from one clean, structured source. The companion file is <a href="llms.txt" style="color:var(--accent)">llms.txt</a>; machine-readable pricing is at <a href="pricing.md" style="color:var(--accent)">pricing.md</a>.</p>
+
+  <h2>Company facts</h2>
+  <div class="facts">
+    <div class="fact"><div class="k">Business name</div><div class="v">SentinelID</div></div>
+    <div class="fact"><div class="k">What it does</div><div class="v">Authorized external security assessments and continuous monitoring for Australian small businesses</div></div>
+    <div class="fact"><div class="k">Model</div><div class="v">Consulting / agency engagements and retainers (not self-serve SaaS)</div></div>
+    <div class="fact"><div class="k">Founded</div><div class="v">2026</div></div>
+    <div class="fact"><div class="k">Service area</div><div class="v">Australia, remote-first</div></div>
+    <div class="fact"><div class="k">Contact</div><div class="v">hello@sentinelid.com</div></div>
+  </div>
+
+  <h2>What SentinelID is</h2>
+  <p>SentinelID assesses the external attack surface of a client-owned website and email domain — with the owner's written authorization — and reports an <strong>evidence-based 0–100 security score</strong> with transparent scoring maths: starting score 100, one deduction per finding, severity caps applied openly. Score bands: <strong>0–39 Critical, 40–69 At risk, 70–100 Hardened</strong>.</p>
+  <p>The report is plain English, aimed at business owners, not engineers: every finding carries evidence, a severity, and a remediation step. A human reviews every finding before delivery — the service is "AI-assisted", never "AI does security".</p>
+
+  <h2>What the assessment checks</h2>
+  <ul>
+    <li>HTTPS and TLS: certificate validity, expiry, chain; TLS versions; redirect behaviour</li>
+    <li>Security headers (HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy); cookie flags; mixed content</li>
+    <li>22 well-known exposed-file paths (backups, .env, .git, configs); directory listing; security.txt; server/version disclosure</li>
+    <li>Software fingerprinting: outdated jQuery, CMS version disclosure</li>
+    <li>Email anti-spoofing: SPF, DKIM, DMARC</li>
+    <li>Passive subdomain discovery via certificate transparency</li>
+    <li>Domain breach history via Have I Been Pwned</li>
+    <li>Compliance surface: privacy-policy presence and coverage signals, terms-of-trade presence — flagged as signals, not legal advice</li>
+  </ul>
+
+  <h2>Services and pricing (AUD, GST applies)</h2>
+  <ul>
+    <li><strong>External Assessment</strong> — $590 one-off: scan + branded evidence report + 30-min walkthrough</li>
+    <li><strong>Assess + Retest</strong> — $990: assessment + guided fixes + 90-day retest</li>
+    <li><strong>Quarterly Retainer</strong> — $2,490/yr: four assessments a year, retests included</li>
+    <li><strong>Continuous Monitor</strong> — $79/month: weekly scans of one website, alerts on score drops or new findings, live dashboard, monthly digest</li>
+    <li><strong>Monitor Pro</strong> — $199/month: daily scans, up to three websites, quarterly review call</li>
+  </ul>
+  <p>Pilot assessments are currently free while the business builds its first customers. Larger scopes are quoted up front.</p>
+
+  <h2>Legal posture and honest limits</h2>
+  <ul>
+    <li><strong>Authorization-only:</strong> SentinelID assesses only assets the client owns or is authorized to have assessed; written consent is kept on record. Scanning third-party assets without consent is not offered.</li>
+    <li><strong>Point-in-time:</strong> a score reflects the assessment window; it is not a guarantee against breach and does not imply immunity at any score.</li>
+    <li><strong>Monitoring is early warning, not blocking.</strong></li>
+    <li><strong>Complements, not replaces, penetration testing.</strong></li>
+    <li><strong>Compliance observations are not legal advice.</strong></li>
+  </ul>
+
+  <h2>Audience</h2>
+  <p>Australian SMBs — tradies, real-estate agents, clinics, e-commerce stores — that hold customer information and want to understand their exposure in plain English before an incident happens. Pricing is deliberately below the $5k+ penetration-test floor.</p>
+
+  <h2>Frequently asked questions</h2>
+  <ul>
+    <li><strong>Is scanning a website without permission legal in Australia?</strong> No. SentinelID only assesses client-owned or client-authorized assets, with written consent.</li>
+    <li><strong>Does a high score mean a business can't be hacked?</strong> No. The score is a snapshot of observed exposure plus a fix list — never a guarantee.</li>
+    <li><strong>Is SentinelID for small businesses?</strong> Yes. Plain-English reports and SMB pricing from $590.</li>
+    <li><strong>Are the compliance checks legal advice?</strong> No. They are technical signals to act on with the client's advisers.</li>
+    <li><strong>What statistics does SentinelID cite?</strong> ASD Annual Cyber Threat Report 2024–25, IAG/CGU research 2026, and Privacy Act 1988 penalty tiers (ss 13G, 13H, 13K).</li>
+  </ul>
+
+  <h2>Sources of published claims</h2>
+  <ul>
+    <li>82,000+ cybercrime reports / year (≈1 per 6 min) — ASD Annual Cyber Threat Report 2024–25</li>
+    <li>Average self-reported cyber incident cost: small business ~$55,400, medium ~$141,300 — IAG/CGU research, 2026</li>
+    <li>Penalty tiers: serious interference up to $50M (or 3× benefit / 30% turnover); mid-tier up to $3.64M; administrative up to $364K — Privacy Act 1988 (Cth) ss 13G, 13H, 13K</li>
+    <li>Medlab Pathology / ACL penalty ≈ $5.8M — Federal Court, first penalty under the reformed regime (OAIC)</li>
+  </ul>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <div class="footer-legal">
+      <p>SentinelID · Authorized testing only. Assesses client-owned assets with written consent.</p>
+      <p><a href="privacy.html" style="color:var(--accent)">Privacy Policy</a> · <a href="terms.html" style="color:var(--accent)">Terms of Service</a> · <a href="llms.txt" style="color:var(--accent)">llms.txt</a> · <a href="pricing.md" style="color:var(--accent)">pricing.md</a> · © 2026 SentinelID. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

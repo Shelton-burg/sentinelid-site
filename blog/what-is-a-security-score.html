@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What is a website security score? — SentinelID</title>
+<meta name="description" content="A plain-English explanation of a website security score: what the 0–100 number measures, what it does not, and why every Australian small business should know theirs.">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"What is a website security score — and why should you care?","description":"A plain-English explanation of the 0–100 security score: what it measures, what it doesn't, and why knowing your number beats guessing.","datePublished":"2026-12-20","dateModified":"2026-12-20","author":{"@type":"Organization","name":"SentinelID","url":"https://shelton-burg.github.io/sentinelid-site/"},"publisher":{"@type":"Organization","name":"SentinelID"},"mainEntityOfPage":"https://shelton-burg.github.io/sentinelid-site/blog/what-is-a-security-score.html"}
+</script>
+<style>
+.article{max-width:760px;margin:0 auto;padding:40px 0 80px;}
+.article .meta{font-size:12.5px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:10px;}
+.article h1{font-size:32px;line-height:1.2;margin-bottom:10px;}
+.article .byline{color:var(--muted);font-size:13.5px;margin-bottom:34px;}
+.article h2{font-size:21px;margin:34px 0 12px;color:var(--accent);}
+.article h3{font-size:17px;margin:24px 0 8px;}
+.article p{color:var(--text-2);font-size:15.5px;line-height:1.7;margin-bottom:14px;}
+.article ul{margin:0 0 16px 22px;display:grid;gap:8px;}
+.article li{color:var(--text-2);font-size:15px;line-height:1.6;}
+.answer{background:var(--panel);border-left:3px solid var(--accent);border-radius:10px;padding:16px 20px;margin:0 0 18px;}
+.answer p{font-size:15px;margin:0;}
+.callout{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:26px 0;}
+.callout h3{margin-top:0;}
+.callout p{font-size:14.5px;}
+.callout a{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">
+        <svg viewBox="0 0 240 64" width="150" height="40" aria-hidden="true">
+          <defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#29d5c3"/><stop offset="1" stop-color="#0a8d8a"/></linearGradient></defs>
+          <g transform="translate(2,2)"><path d="M22 1 L44 8.5 V23 C44 36.5 33.5 44.5 22 48 C10.5 44.5 0 36.5 0 23 V8.5 Z" fill="#0d1f33" stroke="url(#lgs)" stroke-width="2.2"/><circle cx="22" cy="21" r="5.2" fill="none" stroke="#29d5c3" stroke-width="1.8"/><circle cx="22" cy="21" r="1.9" fill="#29d5c3"/><path d="M3 21 H41" stroke="#29d5c3" stroke-width="1.3" opacity="0.5"/></g>
+          <text x="52" y="37" font-family="'Segoe UI',Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#e8f0f8">SENTINEL<tspan dx="2" fill="#29d5c3">ID</tspan></text>
+        </svg>
+      </span>
+    </a>
+    <a class="btn btn-ghost" href="../blog.html">← All articles</a>
+  </div>
+</header>
+
+<main class="container article">
+  <div class="meta">Security scores · 4 min read</div>
+  <h1>What is a website security score — and why should you care?</h1>
+  <p class="byline">By the SentinelID team · Updated December 2026</p>
+
+  <div class="answer">
+    <p><strong>Direct answer:</strong> a website security score is a number from 0 to 100 that summarises how exposed a business's website is to common, real-world attacks at a single point in time. It is measured evidence, not an opinion — and it is a snapshot, not a guarantee.</p>
+  </div>
+
+  <p>Every Australian business owner knows their turnover and their margin. Almost none knows their security number. That gap is the problem: attackers don't need you to know your number — they just need one opening.</p>
+
+  <h2>What the score actually measures</h2>
+  <p>A credible score is built from concrete checks, each producing evidence:</p>
+  <ul>
+    <li><strong>Encryption:</strong> is the site served over HTTPS? Is the certificate valid, unexpired and correctly chained? Are old, broken versions of TLS still enabled?</li>
+    <li><strong>Security headers:</strong> HSTS, content-security policy, clickjacking protection and related settings that stop common browser-level attacks.</li>
+    <li><strong>Exposed files:</strong> backup archives, .env files, git folders and other well-known leaks that should never be publicly reachable.</li>
+    <li><strong>Email spoofing:</strong> SPF, DKIM and DMARC — the settings that stop scammers sending mail that looks like it comes from you.</li>
+    <li><strong>Compliance surface:</strong> does a privacy policy exist? Does it cover the data actually collected?</li>
+  </ul>
+  <p>Each finding carries a weighted deduction, shown transparently: start at 100, subtract per finding, apply the severity caps. A score of <strong>0–39 is Critical</strong>, <strong>40–69 is At risk</strong>, <strong>70–100 is Hardened</strong>.</p>
+
+  <h2>What the score is NOT</h2>
+  <p>Three honest limits, stated plainly:</p>
+  <ul>
+    <li><strong>Not a guarantee.</strong> No score prevents a breach. It tells you where the visible gaps are, so you can close them.</li>
+    <li><strong>Not permanent.</strong> Websites change — a plugin update, a new subdomain, a developer shortcut. A December score says nothing about March. This is why <a href="../index.html#pricing">continuous monitoring</a> exists.</li>
+    <li><strong>Not a penetration test.</strong> An external assessment observes what attackers can see from outside. It complements — never replaces — credentialed testing for high-risk environments.</li>
+  </ul>
+
+  <h2>Why it matters in dollar terms</h2>
+  <p>Australian businesses reported more than <strong>82,000 cybercrime incidents</strong> in the most recent ASD Annual Cyber Threat Report — roughly one every six minutes. The average self-reported cost for a small business was about <strong>$55,400</strong> (IAG/CGU research, 2026). A score costs about one percent of that — and tells you where the other 99% is hiding.</p>
+
+  <h2>How to get yours</h2>
+  <p>A proper assessment should be <strong>authorized in writing</strong> (assessing a website you don't own is illegal in Australia), non-destructive, and delivered as a plain-English report with evidence for every finding. That's exactly how <a href="../index.html#pricing">SentinelID assessments</a> work — scan, score, fix list.</p>
+
+  <div class="callout">
+    <h3>Know your number before they do</h3>
+    <p>Get your website's security score with a full evidence report and a plain-English walkthrough. <a href="../index.html#contact">Ask for an assessment →</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <div class="footer-legal">
+      <p>SentinelID · Authorized testing only. Assesses client-owned assets with written consent.</p>
+      <p>Security scores are point-in-time measures of observed exposure and do not guarantee against breach.</p>
+      <p><a href="../privacy.html" style="color:var(--accent)">Privacy Policy</a> · <a href="../terms.html" style="color:var(--accent)">Terms of Service</a> · © 2026 SentinelID. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

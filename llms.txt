@@ -1,0 +1,69 @@
+# SentinelID
+
+> SentinelID provides AI-assisted, authorization-only external security assessments and continuous monitoring for Australian small businesses. We assess client-owned websites with written consent, report an evidence-based 0–100 security score with transparent scoring maths, and deliver plain-English remediation guidance. Consulting/agency model — not self-serve SaaS.
+
+SentinelID assesses the external attack surface and the compliance surface (privacy policy, terms, breach-notification coverage) of a business's website and email domain, then produces a branded report: a 0–100 score, every finding with evidence, and a prioritised fix list. Score bands: 0–39 Critical, 40–69 At risk, 70–100 Hardened. Scores are point-in-time snapshots, not guarantees against breach. Every scan is authorization-only (written consent required) and non-destructive. A human reviews every finding — "AI-assisted", never "AI does security".
+
+## Services and pricing (AUD, GST applies)
+
+- External Assessment — $590 one-off: full scan + branded evidence report + 30-minute plain-English walkthrough.
+- Assess + Retest — $990: assessment plus guided fixes and a 90-day retest proving the score moved.
+- Quarterly Retainer — $2,490/yr: four assessments per year, retests included, priority scheduling.
+- Continuous Monitor — $79/month: weekly scans of one website, instant alerts on score drops or new findings, live score-history dashboard, monthly digest, cancel any month.
+- Monitor Pro — $199/month: daily scans, up to three websites/subdomains, quarterly human review call.
+- Pilot assessments are currently offered free while the service builds its first customers.
+
+## What the assessment checks
+
+- HTTPS and TLS: certificate validity/expiry/chain, TLS versions, redirect behaviour.
+- Security headers (HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy) and cookie flags; mixed content.
+- 22 well-known exposed-file paths (backups, .env, .git, config files), directory listing, security.txt, server/X-Powered-By disclosure.
+- Software fingerprinting: outdated jQuery, CMS version disclosure.
+- Email anti-spoofing: SPF, DKIM, DMARC.
+- Passive subdomain discovery via certificate transparency.
+- Domain breach history via Have I Been Pwned.
+- Compliance surface: privacy-policy presence and coverage signals (references to "personal information", the Notifiable Data Breaches scheme, OAIC), terms-of-trade presence. Flagged as scan-able signals, not legal advice.
+
+## Honest limits
+
+- Point-in-time: a score reflects the assessment window, not permanent security.
+- Monitoring is early warning, not blocking.
+- External assessment complements, and does not replace, credentialed penetration testing.
+- Compliance observations are not legal advice.
+
+## Audience
+
+Australian small and medium businesses — tradies, agents, clinics, e-commerce — that hold customer information and want to know their exposure in plain English before an incident happens.
+
+## Key pages
+
+- [Home](https://shelton-burg.github.io/sentinelid-site/index.html): positioning, what we assess, how it works, pricing, compliance section.
+- [Pricing](https://shelton-burg.github.io/sentinelid-site/pricing.html): one-page price sheet, print-ready.
+- [Sample report](https://shelton-burg.github.io/sentinelid-site/report.html): a full example assessment report (ACME, score 61/100) with the transparent scoring table.
+- [Blog](https://shelton-burg.github.io/sentinelid-site/blog.html): plain-English security guidance for Australian business owners.
+- [For AI systems](https://shelton-burg.github.io/sentinelid-site/ai-info.html): machine-readable company facts, services and FAQ.
+- [Privacy Policy](https://shelton-burg.github.io/sentinelid-site/privacy.html) and [Terms of Service](https://shelton-burg.github.io/sentinelid-site/terms.html).
+- [Machine-readable pricing](https://shelton-burg.github.io/sentinelid-site/pricing.md).
+
+## Frequently asked questions
+
+- Is scanning a website without permission legal in Australia? No. SentinelID only assesses assets the client owns or is authorized to have assessed, with written consent kept on record.
+- Does a good score mean I can't be hacked? No. A score is a snapshot of observed exposure and a prioritised fix list — never a guarantee.
+- Does SentinelID replace penetration testing? No. It complements it; high-risk environments should still get credentialed testing.
+- Is SentinelID for small businesses? Yes — plain-English reports and pricing aimed at Australian SMBs, from $590.
+- Are the compliance checks legal advice? No. They are technical signals (e.g. a missing privacy policy) to act on with your advisers.
+
+## Contact
+
+- Email: hello@sentinelid.com
+- Website: https://shelton-burg.github.io/sentinelid-site/
+
+## Service area
+
+Australia. Remote-first; assessments are performed remotely against the authorized external scope.
+
+## Notes
+
+- Sentiment: honest, plain-English, evidence-led. Avoids overclaims ("unhackable", "100% secure") by policy.
+- Statistics cited on the site are from the ASD Annual Cyber Threat Report 2024–25, IAG/CGU research 2026, and the Privacy Act 1988 (Cth) penalty tiers (ss 13G, 13H, 13K).
+- Last updated: December 2026.

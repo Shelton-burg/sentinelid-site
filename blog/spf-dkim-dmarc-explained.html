@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPF, DKIM and DMARC explained for Australian small business — SentinelID</title>
+<meta name="description" content="SPF, DKIM and DMARC in plain English: what each one does, why scammers love businesses without them, and how to check yours in five minutes.">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"SPF, DKIM and DMARC explained for Australian small business","description":"SPF, DKIM and DMARC in plain English: what each does, why scammers target businesses without them, and how to check yours in five minutes.","datePublished":"2026-12-20","dateModified":"2026-12-20","author":{"@type":"Organization","name":"SentinelID","url":"https://shelton-burg.github.io/sentinelid-site/"},"publisher":{"@type":"Organization","name":"SentinelID"},"mainEntityOfPage":"https://shelton-burg.github.io/sentinelid-site/blog/spf-dkim-dmarc-explained.html"}
+</script>
+<style>
+.article{max-width:760px;margin:0 auto;padding:40px 0 80px;}
+.article .meta{font-size:12.5px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:10px;}
+.article h1{font-size:32px;line-height:1.2;margin-bottom:10px;}
+.article .byline{color:var(--muted);font-size:13.5px;margin-bottom:34px;}
+.article h2{font-size:21px;margin:34px 0 12px;color:var(--accent);}
+.article p{color:var(--text-2);font-size:15.5px;line-height:1.7;margin-bottom:14px;}
+.article ul{margin:0 0 16px 22px;display:grid;gap:8px;}
+.article li{color:var(--text-2);font-size:15px;line-height:1.6;}
+.answer{background:var(--panel);border-left:3px solid var(--accent);border-radius:10px;padding:16px 20px;margin:0 0 18px;}
+.answer p{font-size:15px;margin:0;}
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:14px;}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;color:var(--text-2);}
+th{background:var(--panel);color:var(--text);}
+.callout{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:26px 0;}
+.callout h2{margin-top:0;font-size:19px;}
+.callout p{font-size:14.5px;}
+.callout a{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">
+        <svg viewBox="0 0 240 64" width="150" height="40" aria-hidden="true">
+          <defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#29d5c3"/><stop offset="1" stop-color="#0a8d8a"/></linearGradient></defs>
+          <g transform="translate(2,2)"><path d="M22 1 L44 8.5 V23 C44 36.5 33.5 44.5 22 48 C10.5 44.5 0 36.5 0 23 V8.5 Z" fill="#0d1f33" stroke="url(#lgs)" stroke-width="2.2"/><circle cx="22" cy="21" r="5.2" fill="none" stroke="#29d5c3" stroke-width="1.8"/><circle cx="22" cy="21" r="1.9" fill="#29d5c3"/><path d="M3 21 H41" stroke="#29d5c3" stroke-width="1.3" opacity="0.5"/></g>
+          <text x="52" y="37" font-family="'Segoe UI',Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#e8f0f8">SENTINEL<tspan dx="2" fill="#29d5c3">ID</tspan></text>
+        </svg>
+      </span>
+    </a>
+    <a class="btn btn-ghost" href="../blog.html">← All articles</a>
+  </div>
+</header>
+
+<main class="container article">
+  <div class="meta">Email spoofing · 5 min read</div>
+  <h1>SPF, DKIM and DMARC explained for Australian small business</h1>
+  <p class="byline">By the SentinelID team · Updated December 2026</p>
+
+  <div class="answer">
+    <p><strong>Direct answer:</strong> SPF, DKIM and DMARC are three DNS records that tell the world's mail servers which computers are allowed to send email for your domain — and what to do with anything else. Without them, scammers can send email that looks like it comes from your business, and your customers' spam filters can't tell the difference.</p>
+  </div>
+
+  <p>Invoice scams are the highest-volume cyber threat Australian small businesses face. The attack usually isn't technical at all: a scammer sends your customer an email "from" you, with your logo and your signature, changing the bank details on an invoice. The customer pays. The money is gone.</p>
+  <p>Three settings — all free, all in your domain's DNS — shut most of that down.</p>
+
+  <h2>SPF: who may send as you</h2>
+  <p>SPF (Sender Policy Framework) is a published list of the servers allowed to send email for your domain. A receiving mail server checks the list; anything from elsewhere looks suspicious. SPF alone is basic but essential.</p>
+
+  <h2>DKIM: a signature proving it's really you</h2>
+  <p>DKIM (DomainKeys Identified Mail) attaches a cryptographic signature to your outgoing mail that receiving servers verify against a public key in your DNS. It proves the message really came from your systems and wasn't altered in transit.</p>
+
+  <h2>DMARC: the enforcement policy</h2>
+  <p>DMARC (Domain-based Message Authentication, Reporting and Conformance) tells receiving servers what to do when SPF and DKIM fail: monitor (p=none), quarantine (p=quarantine) or reject (p=reject). Only with DMARC at quarantine or reject does spoofing actually get blocked — and only then can you get reports showing who's trying.</p>
+
+  <table>
+    <tr><th>Record</th><th>What it does</th><th>Analogy</th></tr>
+    <tr><td>SPF</td><td>Lists which servers may send your mail</td><td>An approved-vendor list on your gate</td></tr>
+    <tr><td>DKIM</td><td>Signs your mail so it can be verified</td><td>A seal that breaks if tampered with</td></tr>
+    <tr><td>DMARC</td><td>Enforces the rule and reports attempts</td><td>The gatekeeper + the security log</td></tr>
+  </table>
+
+  <h2>How common is the gap?</h2>
+  <p>In the external assessments SentinelID runs, missing or broken SPF/DKIM/DMARC is among the most common findings on small-business domains. For a scammer, an unprotected domain is free brand impersonation: no skills required, no code, just a spoofed address and a convincing email.</p>
+
+  <h2>Check yours in five minutes</h2>
+  <ul>
+    <li>Ask your domain provider or IT person: "Do we have SPF, DKIM and DMARC records — and what is our DMARC policy?"</li>
+    <li>Free checkers (e.g. dmarcian, MXToolbox) will report the raw state in seconds.</li>
+    <li>Or get it as part of a <a href="../index.html#pricing">SentinelID assessment</a> — email spoofing protection is one of the scored checks, with the evidence shown in your report.</li>
+  </ul>
+
+  <div class="callout">
+    <h2>One more thing</h2>
+    <p>If your business emails invoices, quotes or payment instructions — that's exactly the bait scammers impersonate. Start with DMARC at <strong>p=none</strong> (monitor, zero risk), read the reports for a month, then move to quarantine or reject.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <div class="footer-legal">
+      <p>SentinelID · Authorized testing only. Assesses client-owned assets with written consent.</p>
+      <p>Security scores are point-in-time measures of observed exposure and do not guarantee against breach.</p>
+      <p><a href="../privacy.html" style="color:var(--accent)">Privacy Policy</a> · <a href="../terms.html" style="color:var(--accent)">Terms of Service</a> · © 2026 SentinelID. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

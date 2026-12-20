@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seven free fixes that harden a business website this week — SentinelID</title>
+<meta name="description" content="Seven free, high-impact security fixes any Australian business owner can apply to their website this week — and how to verify each one actually worked.">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Seven free fixes that harden a business website this week","description":"Seven free, high-impact security fixes any Australian business owner can apply to their website this week — and how to verify each one worked.","datePublished":"2026-12-20","dateModified":"2026-12-20","author":{"@type":"Organization","name":"SentinelID","url":"https://shelton-burg.github.io/sentinelid-site/"},"publisher":{"@type":"Organization","name":"SentinelID"},"mainEntityOfPage":"https://shelton-burg.github.io/sentinelid-site/blog/seven-free-security-fixes.html"}
+</script>
+<style>
+.article{max-width:760px;margin:0 auto;padding:40px 0 80px;}
+.article .meta{font-size:12.5px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:10px;}
+.article h1{font-size:32px;line-height:1.2;margin-bottom:10px;}
+.article .byline{color:var(--muted);font-size:13.5px;margin-bottom:34px;}
+.article h2{font-size:21px;margin:34px 0 12px;color:var(--accent);}
+.article p{color:var(--text-2);font-size:15.5px;line-height:1.7;margin-bottom:14px;}
+.article ol{margin:0 0 16px 22px;display:grid;gap:16px;}
+.article li{color:var(--text-2);font-size:15px;line-height:1.6;}
+.answer{background:var(--panel);border-left:3px solid var(--accent);border-radius:10px;padding:16px 20px;margin:0 0 18px;}
+.answer p{font-size:15px;margin:0;}
+.callout{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:26px 0;}
+.callout h2{margin-top:0;font-size:19px;}
+.callout p{font-size:14.5px;}
+.callout a{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">
+        <svg viewBox="0 0 240 64" width="150" height="40" aria-hidden="true">
+          <defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#29d5c3"/><stop offset="1" stop-color="#0a8d8a"/></linearGradient></defs>
+          <g transform="translate(2,2)"><path d="M22 1 L44 8.5 V23 C44 36.5 33.5 44.5 22 48 C10.5 44.5 0 36.5 0 23 V8.5 Z" fill="#0d1f33" stroke="url(#lgs)" stroke-width="2.2"/><circle cx="22" cy="21" r="5.2" fill="none" stroke="#29d5c3" stroke-width="1.8"/><circle cx="22" cy="21" r="1.9" fill="#29d5c3"/><path d="M3 21 H41" stroke="#29d5c3" stroke-width="1.3" opacity="0.5"/></g>
+          <text x="52" y="37" font-family="'Segoe UI',Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#e8f0f8">SENTINEL<tspan dx="2" fill="#29d5c3">ID</tspan></text>
+        </svg>
+      </span>
+    </a>
+    <a class="btn btn-ghost" href="../blog.html">← All articles</a>
+  </div>
+</header>
+
+<main class="container article">
+  <div class="meta">Practical · 6 min read</div>
+  <h1>Seven free fixes that harden a business website this week</h1>
+  <p class="byline">By the SentinelID team · Updated December 2026</p>
+
+  <div class="answer">
+    <p><strong>Direct answer:</strong> the highest-impact free fixes, in order: enable HTTPS with auto-renew, add security headers, set up SPF/DKIM/DMARC, remove exposed files, update software, publish a privacy policy, and enforce multi-factor authentication on your admin accounts. Each takes minutes to hours and none requires a security budget.</p>
+  </div>
+
+  <p>Most breaches don't use exotic techniques. They use the obvious gaps — the ones these seven fixes close.</p>
+
+  <h2>1. HTTPS with auto-renewing certificates</h2>
+  <p>If your site loads over plain HTTP, everything sent to it — logins, forms, contact details — travels unencrypted. Modern hosts (and Let's Encrypt) issue free certificates that auto-renew. Verify with the padlock icon, and check the expiry: an expired certificate is as bad as none.</p>
+
+  <h2>2. Security headers</h2>
+  <p>Headers like HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy and a Content-Security-Policy tell browsers to enforce basic protections — blocking clickjacking and content injection. Most sites can add them in one configuration block or a small plugin. Free tools (securityheaders.com) show your current grade.</p>
+
+  <h2>3. SPF, DKIM and DMARC</h2>
+  <p>Three DNS records that stop scammers impersonating your email. <a href="spf-dkim-dmarc-explained.html">The full plain-English guide is here</a> — the short version: add SPF and DKIM now, start DMARC in monitor mode, then tighten to reject.</p>
+
+  <h2>4. Remove exposed files</h2>
+  <p>Backup archives (site.zip, database.sql), .env files, .git folders and old admin panels sitting at predictable URLs are among the most common — and most catastrophic — findings in real assessments. Ask your developer or host to confirm none are publicly reachable, then test the common paths yourself in a browser.</p>
+
+  <h2>5. Update everything, then automate it</h2>
+  <p>Out-of-date plugins and CMS versions are the leading entry point for automated attacks. Turn on auto-updates for your platform and plugins, and retire anything abandoned by its developer. If your site runs on a CMS someone built years ago and nobody maintains, that's your next project.</p>
+
+  <h2>6. Publish a privacy policy</h2>
+  <p>It's compliance, but it's also security posture: a business with a real policy has usually thought about the data it holds. Missing policies are their own penalty tier. <a href="does-my-business-need-a-privacy-policy.html">Whether you legally need one, and what it must say →</a></p>
+
+  <h2>7. Multi-factor authentication on everything administrative</h2>
+  <p>Your website's admin panel, your email, your domain registrar, your hosting — every one should require a second factor. A stolen password stops being a breach when the account refuses the login. This single change defeats the largest share of account-takeover attacks.</p>
+
+  <h2>How to verify the fixes worked</h2>
+  <p>Each fix above has a free checker: securityheaders.com (headers), dmarcian/MXToolbox (email), SSL Labs (TLS), the browser padlock (certificate). Or run one pass of an <a href="../index.html#pricing">authorized external assessment</a> before and after your changes — the score and the findings table show exactly what moved, which is the proof your effort landed.</p>
+
+  <div class="callout">
+    <h2>Do the free list, then measure the result</h2>
+    <p>An assessment turns "we think we fixed it" into a before-and-after score. <a href="../index.html#contact">Get assessed →</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <div class="footer-legal">
+      <p>SentinelID · Authorized testing only. Assesses client-owned assets with written consent.</p>
+      <p>Security scores are point-in-time measures of observed exposure and do not guarantee against breach.</p>
+      <p><a href="../privacy.html" style="color:var(--accent)">Privacy Policy</a> · <a href="../terms.html" style="color:var(--accent)">Terms of Service</a> · © 2026 SentinelID. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
