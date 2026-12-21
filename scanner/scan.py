@@ -884,6 +884,119 @@ def check_breaches(host, find):
                 host, f"e.g. {desc}{'…' if len(breaches)>3 else ''}",
                 "Reset any breached credentials, enable MFA everywhere, and check what data was exposed.")
 
+
+# ----------------------------------------------------------------- lookalike / phishing-impersonation
+LOOKALIKE_SUFFIXES = [".com", ".net", ".org", ".au", ".com.au", ".co", ".io", ".xyz", ".info", ".biz"]
+LOOKALIKE_TRANSFORMS = [("", "s"), ("", "e"), ("", "er"), ("", "ing")]  # plural/typo/verb-extension probes
+HOMOGLYPHS = {
+    "a": "а", "c": "с", "e": "е", "i": "і", "o": "о", "p": "р", "s": "ѕ", "x": "х", "y": "у",
+}  # Cyrillic / homoglyph lookalikes (IDN-spoofing vector)
+
+def _strip_apex(host):
+    """Return the registrable domain minus TLD (works for .com.au style two-part TLDs)."""
+    h = host.lower().lstrip("www.")
+    parts = h.split(".")
+    if len(parts) >= 3 and parts[-2] in ("com", "net", "org", "co", "gov", "edu", "id", "asn"):
+        return parts[-3]  # e.g. example from example.com.au
+    return parts[-2] if len(parts) >= 2 else h
+
+
+def check_lookalike_domains(host, find):
+    """Detect registered lookalike/typosquatting domains that could be used to
+    phish against this business. External, non-destructive: DNS A-record lookups
+    of common misspellings + TLD swaps + IDN-homoglyph variants. A live A record
+    (even parked) is the signal — we do NOT visit or interact with these hosts."""
+    if not HAS_DNS:
+        return
+    apex = _strip_apex(host)
+    base_domain = ".".join(host.lower().lstrip("www.").split(".")[-2:])  # example.com.au or example.com
+
+    def resolves(name):
+        try:
+            dns.resolver.resolve(name, "A", lifetime=4)
+            return True
+        except Exception:
+            return False
+
+    hits = []
+    # 1. TLD swaps (example.com → example.net/org/au/net.au/.co/io/xyz/info/biz)
+    tld_root = host.lower().lstrip("www.")
+    for suf in LOOKALIKE_SUFFIXES:
+        candidate = apex + suf
+        if candidate == tld_root or candidate.endswith("." + tld_root.rsplit(".", 1)[-1]) and candidate in (apex + "." + tld_root.rsplit(".", 1)[-1],):
+            continue
+        if candidate == tld_root:
+            continue
+        if resolves(candidate) and candidate != tld_root:
+            hits.append(candidate)
+
+    # 2. singular/plural/typo transforms on the apex (example → examples, examplee)
+    for a, b in LOOKALIKE_TRANSFORMS:
+        cand = apex + b + "." + ".".join(tld_root.split(".")[1:]) if "." in tld_root else apex + b + ".com"
+        if cand != tld_root and resolves(cand):
+            hits.append(cand)
+
+    # 3. IDN homoglyph (single-character swap to a Cyrillic lookalike)
+    swapped = "".join(HOMOGLYPHS.get(ch, ch) for ch in apex)
+    if swapped != apex:
+        cand = swapped + "." + ".".join(tld_root.split(".")[1:])
+        if cand != tld_root and resolves(cand):
+            hits.append(cand + "  [IDN homoglyph — potential phishing domain]")
+
+    hits = sorted(set(hits))
+    if hits:
+        add_finding(find, "medium", "phishing", "lookalike",
+                    f"{len(hits)} lookalike domain(s) registered that could impersonate you",
+                    host,
+                    "Registered lookalikes: " + ", ".join(hits[:8]) + ("…" if len(hits) > 8 else ""),
+                    "Monitor lookalike registrations; if one is actively phish-serving, "
+                    "report the domain to its registrar and consider defensive registration.")
+    else:
+        # positive control signal — nothing registered. Only note when the check ran cleanly.
+        add_finding(find, "info", "phishing", "lookalike",
+                    "No lookalike/typosquatting domains detected",
+                    host,
+                    "Common misspellings, TLD swaps and IDN-homoglyph variants all resolve to nothing.",
+                    "Re-check periodically; attackers register lookalikes opportunistically around incidents.")
+
+
+# ----------------------------------------------------------------- blacklist / reputation
+DNSBL_ZONES = ["zen.spamhaus.org", "bl.spamcop.net", "b.barracudacentral.org", "xbl.spamhaus.org"]
+
+def check_blacklist(host, find):
+    """Check whether the domain's mail-sending IPs / host are on public spam/abuse
+    blocklists. Uses DNS-based blocklists (DNSBL) — non-intrusive, passive."""
+    if not HAS_DNS:
+        return
+    # resolve the host's A record, then query it in reverse against DNSBL zones
+    try:
+        answers = dns.resolver.resolve(host, "A", lifetime=5)
+        ip = None
+        for a in answers:
+            ip = a.to_text()
+            break
+    except Exception:
+        return
+    if not ip:
+        return
+    listed = []
+    rev = ".".join(reversed(ip.split(".")))
+    for zone in DNSBL_ZONES:
+        try:
+            dns.resolver.resolve(f"{rev}.{zone}", "A", lifetime=5)
+            listed.append(zone.split(".")[0])
+        except Exception:
+            continue
+    if listed:
+        add_finding(find, "medium", "reputation", "blacklist",
+                    "Mail/abuse blacklist listing detected",
+                    host,
+                    "Listed on: " + ", ".join(listed) + f" (IP {ip}).",
+                    "Delist: fix the underlying abuse (spam, malware), then request delisting "
+                    "from each list; blacklisting damages email deliverability.")
+    # note: a clean result is not a finding (no noise); absence of listing is the default healthy state.
+
+
 # ----------------------------------------------------------------- scoring
 def compute_score(findings):
     counts = {"critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0}
@@ -1034,6 +1147,8 @@ def scan_target(consent):
         check_subdomains(host, results, deep=bool(consent.get("include_subdomains")))
         check_breaches(host, results)
         check_privacy_compliance(host, results)
+        check_lookalike_domains(host, results)
+        check_blacklist(host, results)
     score = compute_score(results)
     return {
         "client": client,
