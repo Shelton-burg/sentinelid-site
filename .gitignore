@@ -24,3 +24,6 @@ legal/breach-response-guide.md
 .DS_Store
 Thumbs.db
 *.log
+
+# partner kit — internal drafts until the owner approves them for publishing
+partner/
