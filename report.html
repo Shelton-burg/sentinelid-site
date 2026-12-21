@@ -97,7 +97,7 @@ body{font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--bg); co
         <div>
           <div class="cover-meta">SENTINELID · EXTERNAL SECURITY ASSESSMENT · ACME PLUMBING &amp; GAS · ASSESSED 27 JANUARY 2026</div>
           <div class="cover-title">External security assessment</div>
-          <div class="cover-sub">Prepared for: ACME Plumbing &amp; Gas — www.acme.com and 4 related assets · Analyst: J. Morgan, Senior Security Analyst (human-reviewed)</div>
+          <div class="cover-sub">Prepared for: ACME Plumbing &amp; Gas — www.acme.com and 4 related assets · Analyst: Sample placeholder — demonstration report only. Every real SentinelID report names the reviewing analyst and their credentials.</div>
         </div>
         <div class="score-card">
           <div class="score-num">61</div>
@@ -138,7 +138,7 @@ body{font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--bg); co
           <thead><tr><th>Severity</th><th>Finding</th><th>Asset</th><th>Evidence</th><th>Remediation</th></tr></thead>
           <tbody>
             <tr><td><span class="sev sev-high">HIGH</span></td><td>TLS certificate expiring in 6 days</td><td>app.acme.com</td><td>Cert expiry 02 Feb 2026; no auto-renewal configured</td><td>Renew immediately; enable auto-renewal (ACME/Let's Encrypt or CA)</td></tr>
-            <tr><td><span class="sev sev-high">HIGH</span></td><td>Admin login lacks multi-factor authentication</td><td>cms.acme.com</td><td>Login accepts password only; 3 admin accounts</td><td>Enforce MFA on all admin accounts; disable inactive admins</td></tr>
+            <tr><td><span class="sev sev-high">HIGH</span></td><td>Admin login lacks multi-factor authentication</td><td>cms.acme.com</td><td>Login accepts password only; no MFA step observed from outside</td><td>Enforce MFA on all admin accounts; review and disable any inactive admin logins</td></tr>
             <tr><td><span class="sev sev-med">MED</span></td><td>Missing security headers</td><td>www.acme.com</td><td>HSTS, CSP, X-Frame-Options absent</td><td>Apply recommended header policy; re-test after change</td></tr>
             <tr><td><span class="sev sev-med">MED</span></td><td>2 employee credentials found in breach dumps</td><td>mail.acme.com</td><td>Matches in 2024–25 corpora, incl. one reused password pattern</td><td>Force password reset; enable MFA; brief staff on password reuse</td></tr>
             <tr><td><span class="sev sev-low">LOW</span></td><td>Outdated jQuery library</td><td>www.acme.com</td><td>v3.4.1 — CVE-2020-11022</td><td>Upgrade to current supported version</td></tr>
@@ -159,7 +159,7 @@ body{font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--bg); co
 
     <div class="report-section">
       <h2>Methodology &amp; scope</h2>
-      <p>Non-destructive, authorization-only external assessment of the 5 assets listed above, conducted 24–26 January 2026 from infrastructure under SentinelID's control. Techniques: attack-surface mapping, TLS/header and configuration checks, web-app surface probing, and breach-corpora comparison of company domains. Rate-limited and read-only by design — no data was modified, and no service was disrupted.</p>
+      <p>Non-destructive, authorization-only external assessment of the 5 assets listed above, conducted 24–26 January 2026 from infrastructure under SentinelID's control. Techniques: attack-surface mapping, TLS/header and configuration checks, web-app surface probing, and breach-corpora comparison of company domains. Rate-limited and read-only by design — no data was modified, and no service was disrupted. The scan window itself is three days; end-to-end delivery — scheduling, the human analyst review and the walkthrough call — typically runs 5–10 business days.</p>
       <p>This assessment observes exposure; it does not exploit vulnerabilities. It complements, and does not replace, credentialed penetration testing for high-risk systems.</p>
     </div>
 
