@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelID — Test Your Security Score</title>
+<meta name="description" content="Enter your website, confirm you own it, and get an instant indicative security score and your top findings — free. Then unlock the full 14-layer assessment.">
+<style>
+:root{
+  --bg:#0a1628; --panel:#0d1f33; --panel-2:#10263f; --line:#1c3550;
+  --text:#e8f0f8; --text-2:#b6c6d8; --muted:#7d92a8;
+  --accent:#29d5c3; --red:#e05555; --amber:#e8a13c; --green:#3ecf8e;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6;}
+.container{max-width:760px; margin:0 auto; padding:0 24px;}
+.site-header{border-bottom:1px solid var(--line); padding:16px 0;}
+.header-row{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+.btn{display:inline-block; padding:10px 18px; border-radius:10px; font-weight:600; font-size:14px; text-decoration:none; cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--text);}
+.btn-primary{background:var(--accent); color:#04222e; border-color:var(--accent);}
+.btn:disabled{opacity:.55; cursor:not-allowed;}
+main{padding:36px 0 56px;}
+.page-head{text-align:center; margin-bottom:26px;}
+.eyebrow{font-size:12px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:8px;}
+.page-head h1{font-size:30px; margin-bottom:8px;}
+.page-head p{color:var(--text-2); font-size:15px; max-width:560px; margin:0 auto;}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:24px 26px; margin-bottom:16px;}
+.card h2{font-size:16px; margin-bottom:10px;}
+input[type=text],input[type=email],input[type=url]{width:100%; padding:12px 14px; border-radius:9px; border:1px solid var(--line); background:var(--bg); color:var(--text); font-size:15px; margin-bottom:12px;}
+input::placeholder{color:var(--muted);}
+label.own{display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--text-2); margin-bottom:14px; cursor:pointer;}
+label.own input{margin-top:3px; width:auto;}
+.hint{font-size:12px; color:var(--muted); margin-top:-6px; margin-bottom:12px;}
+.err{background:rgba(224,85,85,.12); border:1px solid rgba(224,85,85,.45); color:#ff8a8a; padding:10px 14px; border-radius:9px; font-size:13.5px; margin-bottom:12px; display:none;}
+.legal{font-size:11.5px; color:var(--muted); margin-top:10px;}
+.score-card{text-align:center; padding:28px;}
+.score-num{font-size:64px; font-weight:800; line-height:1;}
+.score-band{font-size:15px; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-top:4px;}
+.band-critical{color:#ff8a8a;}
+.band-risk{color:var(--amber);}
+.band-hardened{color:var(--green);}
+.score-sub{color:var(--muted); font-size:13px; margin-top:8px;}
+.findings{margin-top:0;}
+.finding{display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); align-items:flex-start;}
+.finding:last-child{border-bottom:none;}
+.sev{flex:0 0 64px; font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; padding:3px 0; border-radius:5px; text-align:center;}
+.sev-critical{background:rgba(224,85,85,.2); color:#ff8a8a;}
+.sev-high{background:rgba(224,85,85,.2); color:#ff8a8a;}
+.sev-low{background:rgba(62,207,142,.15); color:var(--green);}
+.finding h4{font-size:14px; margin-bottom:2px;}
+.finding p{font-size:13px; color:var(--text-2);}
+.finding .fix{font-size:12px; color:var(--accent); margin-top:3px;}
+.upsell{background:var(--panel); border:1px solid var(--accent); border-radius:14px; padding:24px 26px; margin-top:6px;}
+.upsell h2{font-size:17px; margin-bottom:8px;}
+.upsell p{font-size:14px; color:var(--text-2); margin-bottom:12px;}
+.upsell ul{list-style:none; margin-bottom:14px;}
+.upsell li{font-size:13.5px; color:var(--text-2); padding-left:20px; position:relative; margin-bottom:6px;}
+.upsell li::before{content:'✓'; position:absolute; left:0; color:var(--accent); font-weight:700;}
+.spinner{display:inline-block; width:16px; height:16px; border:2px solid rgba(4,34,46,.35); border-top-color:#04222e; border-radius:50%; animation:spin .7s linear infinite; vertical-align:-3px; margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:560px){ .score-num{font-size:52px;} }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-row">
+    <svg viewBox="0 0 240 64" width="140" height="37" aria-hidden="true">
+      <defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#29d5c3"/><stop offset="1" stop-color="#0a8d8a"/></linearGradient></defs>
+      <g transform="translate(2,2)"><path d="M22 1 L44 8.5 V23 C44 36.5 33.5 44.5 22 48 C10.5 44.5 0 36.5 0 23 V8.5 Z" fill="#0d1f33" stroke="url(#lgs)" stroke-width="2.2"/><circle cx="22" cy="21" r="5.2" fill="none" stroke="#29d5c3" stroke-width="1.8"/><circle cx="22" cy="21" r="1.9" fill="#29d5c3"/><path d="M3 21 H41" stroke="#29d5c3" stroke-width="1.3" opacity="0.5"/></g>
+      <text x="52" y="37" font-family="'Segoe UI',Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#e8f0f8">SENTINEL<tspan dx="2" fill="#29d5c3">ID</tspan></text>
+    </svg>
+    <div>
+      <a class="btn" href="index.html">← Home</a>
+      <a class="btn btn-primary" href="pricing.html">See pricing</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="page-head">
+    <p class="eyebrow">FREE INSTANT CHECK</p>
+    <h1>What's your security score?</h1>
+    <p>Enter your website, confirm you own it, and get an instant indicative score with your top findings. No account, no cost.</p>
+  </div>
+
+  <div class="card" id="formCard">
+    <h2>Check your website</h2>
+    <form id="f">
+      <input name="domain" type="url" placeholder="yourbusiness.com.au" required autocomplete="off" spellcheck="false" inputmode="url">
+      <label class="own">
+        <input type="checkbox" name="own" id="own" required>
+        <span>I confirm I own, control, or hold written authority to have this domain assessed. I understand this is a <strong>non-destructive</strong>, read-only snapshot.</span>
+      </label>
+      <input name="email" type="email" placeholder="Email (optional — so we can send your full report options)">
+      <button class="btn btn-primary" id="go" type="submit" style="width:100%">Run my instant check</button>
+    </form>
+    <p class="legal">A public, read-only snapshot of headers, TLS and email-authentication records. We never modify, log in to, or exploit anything. By proceeding you authorise this assessment of the domain you entered.</p>
+  </div>
+
+  <div class="card" id="loadingCard" style="display:none; text-align:center; padding:40px;">
+    <span class="spinner"></span> Running your check… (a few seconds)
+  </div>
+
+  <div class="card" id="errCard" style="display:none;"><div class="err" id="errMsg" style="display:block"></div></div>
+
+  <div id="result" style="display:none;">
+    <div class="card score-card">
+      <div class="score-num" id="scoreNum">—</div>
+      <div class="score-band" id="scoreBand">—</div>
+      <div class="score-sub">Indicative score — a fast snapshot, not the full assessment.</div>
+    </div>
+
+    <div class="card findings">
+      <h2>Your top findings</h2>
+      <div id="findingsList"></div>
+    </div>
+
+    <div class="upsell">
+      <h2>Want the full picture? Get the complete 14-layer assessment.</h2>
+      <p>This instant check covers a few basics. The full assessment maps your <strong>entire attack surface</strong> — encrypted traffic, exposed files, email spoofing, lookalike phishing domains, breach history, blacklist status, subdomains, and your legal/privacy posture — and delivers a ranked, evidence-backed fix list with your real 0–100 score.</p>
+      <ul>
+        <li>Branded report with every finding ranked and evidenced</li>
+        <li>Plain-English remediation roadmap</li>
+        <li>30-minute walkthrough call</li>
+      </ul>
+      <a class="btn btn-primary" href="pricing.html">Get the full assessment from $590</a>
+      <a class="btn" href="what-we-scan.html">See all 14 checks</a>
+    </div>
+  </div>
+
+  <div class="card" id="retryCard" style="display:none; text-align:center;">
+    <a class="btn" href="score.html" onclick="resetForm()">Check another site</a>
+  </div>
+</main>
+
+<script>
+const API = "https://sentinelid-app.onrender.com/api/teaser";
+
+function bandClass(b) {
+  return b === "Critical" ? "band-critical" : b === "At risk" ? "band-risk" : "band-hardened";
+}
+function sevClass(s) {
+  return s === "critical" || s === "high" ? "sev-high" : "sev-low";
+}
+
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const d = new FormData(e.target);
+  const domain = (d.get("domain") || "").trim().replace(/^https?:\/\//i, "").split("/")[0];
+  const email = (d.get("email") || "").trim();
+
+  // hide form, show loading
+  document.getElementById("formCard").style.display = "none";
+  document.getElementById("errCard").style.display = "none";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("retryCard").style.display = "none";
+  document.getElementById("loadingCard").style.display = "block";
+
+  try {
+    const r = await fetch(`${API}?domain=${encodeURIComponent(domain)}&confirmed=true`);
+    const j = await r.json();
+
+    document.getElementById("loadingCard").style.display = "none";
+    if (!r.ok) {
+      document.getElementById("errMsg").textContent = j.error || "Something went wrong. Please try again.";
+      document.getElementById("errCard").style.display = "block";
+      document.getElementById("retryCard").style.display = "block";
+      return;
+    }
+
+    document.getElementById("scoreNum").textContent = j.score;
+    const band = document.getElementById("scoreBand");
+    band.textContent = j.band;
+    band.className = "score-band " + bandClass(j.band);
+
+    const list = document.getElementById("findingsList");
+    if (!j.findings || j.findings.length === 0) {
+      list.innerHTML = '<p class="muted" style="color:var(--green);font-size:14px">No obvious issues in this quick snapshot — the full scan checks 14 layers in depth.</p>';
+    } else {
+      list.innerHTML = j.findings.map((f) => `
+        <div class="finding">
+          <span class="sev ${sevClass(f.severity)}">${f.severity}</span>
+          <div>
+            <h4>${f.title}</h4>
+            <p>${f.evidence}</p>
+            <div class="fix">${f.fix}</div>
+          </div>
+        </div>`).join("");
+    }
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("retryCard").style.display = "block";
+
+    // optional: record the lead (no backend write yet — email is for the future full-report follow-up)
+    if (email) {
+      // placeholder: a real lead-capture would POST here; kept as a no-op so no false claim of delivery is made
+      console.log("lead captured (UI):", domain, email);
+    }
+  } catch (err) {
+    document.getElementById("loadingCard").style.display = "none";
+    document.getElementById("errMsg").textContent = "Could not reach the check service. Please try again.";
+    document.getElementById("errCard").style.display = "block";
+    document.getElementById("retryCard").style.display = "block";
+  }
+});
+</script>
+
+</body>
+</html>
