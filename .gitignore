@@ -13,6 +13,11 @@ scanner/outbox/
 scanner/.venv/
 scanner/**/__pycache__/
 
+# legal templates — internal client-facing docs, NOT public marketing pages
+# (authorization-to-test, terms-of-trade, consent form, client DMARC fixes).
+# Keep these out of the public site repo; committed nowhere public for now.
+legal/
+
 # generic
 .DS_Store
 Thumbs.db
