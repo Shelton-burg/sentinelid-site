@@ -94,6 +94,7 @@ label.own input{margin-top:3px; width:auto;}
         <input type="checkbox" name="own" id="own" required>
         <span>I confirm I own, control, or hold written authority to have this domain assessed. I understand this is a <strong>non-destructive</strong>, read-only snapshot.</span>
       </label>
+      <input name="name" type="text" placeholder="Your name (optional)">
       <input name="email" type="email" placeholder="Email (optional — so we can send your full report options)">
       <button class="btn btn-primary" id="go" type="submit" style="width:100%">Run my instant check</button>
     </form>
@@ -152,6 +153,7 @@ document.getElementById("f").addEventListener("submit", async (e) => {
   const d = new FormData(e.target);
   const domain = (d.get("domain") || "").trim().replace(/^https?:\/\//i, "").split("/")[0];
   const email = (d.get("email") || "").trim();
+  const name = (d.get("name") || "").trim();
 
   // hide form, show loading
   document.getElementById("formCard").style.display = "none";
@@ -196,11 +198,13 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     document.getElementById("result").style.display = "block";
     document.getElementById("retryCard").style.display = "block";
 
-    // optional: record the lead (no backend write yet — email is for the future full-report follow-up)
-    if (email) {
-      // placeholder: a real lead-capture would POST here; kept as a no-op so no false claim of delivery is made
-      console.log("lead captured (UI):", domain, email);
-    }
+    // capture the lead (name/email + the indicative score/band) — fire-and-forget,
+    // never block the result on it. Owner is notified by email server-side.
+    fetch("https://sentinelid-app.onrender.com/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, domain, teaserScore: j.score, teaserBand: j.band })
+    }).catch(() => {});
   } catch (err) {
     document.getElementById("loadingCard").style.display = "none";
     document.getElementById("errMsg").textContent = "Could not reach the check service. Please try again.";
