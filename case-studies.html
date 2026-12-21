@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelID — Real Breach Case Studies</title>
+<meta name="description" content="What actually happens when an Australian business is hacked — real, sourced breach cases (Medibank, Optus, Latitude, MediSecure) with the fixable root cause behind each, and what it means for your business.">
+<style>
+:root{
+  --bg:#0a1628; --panel:#0d1f33; --panel-2:#10263f; --line:#1c3550;
+  --text:#e8f0f8; --text-2:#b6c6d8; --muted:#7d92a8;
+  --accent:#29d5c3; --red:#e05555; --amber:#e8a13c; --green:#3ecf8e;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6;}
+.container{max-width:880px; margin:0 auto; padding:0 24px;}
+.site-header{border-bottom:1px solid var(--line); padding:16px 0;}
+.header-row{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+.btn{display:inline-block; padding:10px 18px; border-radius:10px; font-weight:600; font-size:14px; text-decoration:none; cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--text);}
+.btn-primary{background:var(--accent); color:#04222e; border-color:var(--accent);}
+main{padding:36px 0 56px;}
+.page-head{text-align:center; margin-bottom:34px;}
+.eyebrow{font-size:12px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:8px;}
+.page-head h1{font-size:32px; margin-bottom:10px;}
+.page-head p{color:var(--text-2); font-size:15px; max-width:660px; margin:0 auto;}
+.lede{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px 26px; margin-bottom:30px; font-size:14.5px; color:var(--text-2);}
+.lede strong{color:var(--text);}
+.lede .num{color:var(--accent); font-weight:800;}
+.case{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:26px 28px; margin-bottom:18px;}
+.case-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:12px;}
+.case-head h2{font-size:19px;}
+.case-head .meta{font-size:12px; color:var(--muted); letter-spacing:.8px; text-transform:uppercase;}
+.case .stat-row{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+.stat{background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:12px 16px; min-width:120px;}
+.stat .v{font-size:22px; font-weight:800; color:var(--accent); line-height:1;}
+.stat .l{font-size:11px; color:var(--muted); margin-top:4px; letter-spacing:.6px; text-transform:uppercase;}
+.case h3{font-size:13px; letter-spacing:1.2px; text-transform:uppercase; color:var(--accent); margin:16px 0 6px;}
+.case p{font-size:14px; color:var(--text-2); margin-bottom:8px;}
+.rootcause{background:rgba(224,85,85,.08); border:1px solid rgba(224,85,85,.35); border-radius:10px; padding:12px 16px; font-size:13.5px; color:var(--text-2); margin:10px 0;}
+.rootcause strong{color:#ff8a8a;}
+.takeaway{background:rgba(41,213,195,.08); border:1px solid rgba(41,213,195,.3); border-radius:10px; padding:12px 16px; font-size:13.5px; color:var(--text-2); margin:10px 0;}
+.takeaway strong{color:var(--accent);}
+.ours{background:var(--panel); border:1px dashed var(--accent); border-radius:14px; padding:26px 28px; margin-top:6px; margin-bottom:20px;}
+.ours h2{font-size:17px; color:var(--accent); margin-bottom:8px;}
+.ours p{font-size:14px; color:var(--text-2); margin-bottom:8px;}
+.sources{background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-top:20px;}
+.sources h3{font-size:12px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); margin-bottom:8px;}
+.sources ul{list-style:none; font-size:12px; color:var(--muted);}
+.sources li{margin-bottom:5px;}
+.sources a{color:var(--accent); text-decoration:none;}
+.cta{text-align:center; margin-top:30px; font-size:15px; color:var(--text-2);}
+.cta a{color:var(--accent); font-weight:700; text-decoration:none;}
+.foot{text-align:center; font-size:12px; color:var(--muted); margin-top:26px;}
+@media (max-width:640px){ .case-head,.stat-row{flex-direction:column; gap:8px;} .stat{width:100%;} }
+@media print{
+body{background:#fff; color:#111;}
+.site-header{border:none;}
+.case,.lede,.ours,.sources,.stat{border-color:#ccc; background:#fff; box-shadow:none;}
+.case *,.lede *,.ours *,.sources *,.stat *{color:#111;}
+.stat .v,.case h3,.ours h2,.takeaway strong{color:#0a7c75;}
+.rootcause strong{color:#a33;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-row">
+    <svg viewBox="0 0 240 64" width="140" height="37" aria-hidden="true">
+      <defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#29d5c3"/><stop offset="1" stop-color="#0a8d8a"/></linearGradient></defs>
+      <g transform="translate(2,2)"><path d="M22 1 L44 8.5 V23 C44 36.5 33.5 44.5 22 48 C10.5 44.5 0 36.5 0 23 V8.5 Z" fill="#0d1f33" stroke="url(#lgs)" stroke-width="2.2"/><circle cx="22" cy="21" r="5.2" fill="none" stroke="#29d5c3" stroke-width="1.8"/><circle cx="22" cy="21" r="1.9" fill="#29d5c3"/><path d="M3 21 H41" stroke="#29d5c3" stroke-width="1.3" opacity="0.5"/></g>
+      <text x="52" y="37" font-family="'Segoe UI',Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#e8f0f8">SENTINEL<tspan dx="2" fill="#29d5c3">ID</tspan></text>
+    </svg>
+    <div>
+      <a class="btn" href="index.html">← Home</a>
+      <a class="btn btn-primary" href="pricing.html">See pricing</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="page-head">
+    <p class="eyebrow">CASE STUDIES</p>
+    <h1>What actually happens when you're breached</h1>
+    <p>Real Australian breaches — not hypotheticals. Each one names the fixable root cause, so you can see the exact door an attacker walked through.</p>
+  </div>
+
+  <div class="lede">
+    The pattern is always the same, whether it's a health insurer or a ten-person business: <strong>one missed basic control, one stolen login, one unpatched door</strong> — then months of legal, PR and identity-repair cost. Australia now logs <span class="num">one cybercrime report every six minutes</span>, and the average small-business incident costs <span class="num">$56,600</span>. None of the breaches below needed a sophisticated zero-day. They needed one overlooked gap.
+  </div>
+
+  <!-- Medibank -->
+  <div class="case">
+    <div class="case-head"><h2>Medibank (2022)</h2><div class="meta">Health insurance · largest Australian health-data breach</div></div>
+    <div class="stat-row">
+      <div class="stat"><div class="v">9.7M</div><div class="l">customers affected</div></div>
+      <div class="stat"><div class="v">160,000</div><div class="l">health-claims records</div></div>
+      <div class="stat"><div class="v">dark web</div><div class="l">data published after no ransom</div></div>
+    </div>
+    <p>Attackers accessed customer records including Medicare numbers, passport numbers and — critically — health claims data for around 160,000 people, some of the most sensitive personal information that exists.</p>
+    <div class="rootcause"><strong>Root cause:</strong> stolen credentials (from a compromised account with no multi-factor authentication) used to enter a third-party IT service-desk network.</div>
+    <p>Medibank refused to pay the ransom; the attackers released the data on the dark web anyway. The insurer now faces multiple class actions and the regulator's ongoing scrutiny.</p>
+    <div class="takeaway"><strong>For your business:</strong> stolen credentials — not sophisticated hacking — started this. MFA on every account would have stopped the first step. That's a config change, not a rebuild.</div>
+  </div>
+
+  <!-- Optus -->
+  <div class="case">
+    <div class="case-head"><h2>Optus (2022)</h2><div class="meta">Telecommunications</div></div>
+    <div class="stat-row">
+      <div class="stat"><div class="v">~9.8M</div><div class="l">records exposed</div></div>
+      <div class="stat"><div class="v">2.1M</div><div class="l">valid ID documents</div></div>
+      <div class="stat"><div class="v">$140M+</div><div class="l">estimated cost to Optus</div></div>
+    </div>
+    <p>A publicly-exposed API endpoint allowed anyone to query customer records with <strong>no password</strong> — just enumerable identifiers. Identity documents including driver's licences and passports were exposed at scale.</p>
+    <div class="rootcause"><strong>Root cause:</strong> an unauthenticated public-facing API endpoint — a door left unlocked on the internet, not a stolen password.</div>
+    <div class="takeaway"><strong>For your business:</strong> this is the most relevant lesson for anyone running a platform: an exposed endpoint is discoverable by anyone, and it's exactly the "attack surface" a scan should have surfaced before an attacker did.</div>
+  </div>
+
+  <!-- Latitude -->
+  <div class="case">
+    <div class="case-head"><h2>Latitude Financial (2023)</h2><div class="meta">Consumer finance</div></div>
+    <div class="stat-row">
+      <div class="stat"><div class="v">14M</div><div class="l">records — revised up from 330K</div></div>
+      <div class="stat"><div class="v">7.9M</div><div class="l">driver's licence numbers</div></div>
+      <div class="stat"><div class="v">53,000</div><div class="l">passport numbers</div></div>
+    </div>
+    <p>Latitude first said 330,000 records were affected; eleven days later it was 14 million. Driver's licences, passports, and records dating back to 2005 — held long after most of those customers had stopped being customers.</p>
+    <div class="rootcause"><strong>Root cause:</strong> stolen employee credentials used to reach two third-party service providers holding customer data — plus data kept far longer than it needed to be.</div>
+    <div class="takeaway"><strong>For your business:</strong> the breach scope grew 40x between estimates. You don't know what you're holding, where, or who can reach it — until an attacker tells you.</div>
+  </div>
+
+  <!-- MediSecure -->
+  <div class="case">
+    <div class="case-head"><h2>MediSecure (2024)</h2><div class="meta">e‑prescription provider</div></div>
+    <div class="stat-row">
+      <div class="stat"><div class="v">~12.9M</div><div class="l">individuals</div></div>
+      <div class="stat"><div class="v">Medicare</div><div class="l">card numbers + prescriptions</div></div>
+      <div class="stat"><div class="v">supply chain</div><div class="l">via one shared vendor</div></div>
+    </div>
+    <p>Australia's national electronic-prescription service was breached, exposing millions of people's prescription and healthcare identifiers — a reminder that a breach doesn't have to be <em>your</em> system: a single vendor you rely on can expose your customers' most sensitive data.</p>
+    <div class="rootcause"><strong>Root cause:</strong> an attack through a trusted third-party platform central to the healthcare supply chain.</div>
+    <div class="takeaway"><strong>For your business:</strong> your own site can be hardened — but if a vendor holds your customers' data, their gap is your exposure. Supply-chain risk is part of the assessment.</div>
+  </div>
+
+  <!-- our own case study slot -->
+  <div class="ours">
+    <h2>SentinelID: a real before-and-after</h2>
+    <p>We assess real businesses and, where the owner agrees, publish the <strong>actual</strong> finding-to-fix journey — the exact gaps found, what was fixed, and how the score moved. A genuine case study takes a real authorised scan and re-scan, so it can't be invented ahead of the work.</p>
+    <p>If you'd like your own before-and-after featured (anonymised or named), <a href="mailto:hello@sentinelid.com" style="color:var(--accent)">get assessed</a> — the first re-scan after you close the findings is where the proof lives.</p>
+  </div>
+
+  <div class="sources">
+    <h3>Sources (all figures public record)</h3>
+    <ul>
+      <li>ASD / ACSC — <a href="https://www.cyber.gov.au/publication/annual-cyber-threat-report-2024-2025">Annual Cyber Threat Report 2024–25</a> (average small-business cybercrime cost $56,600; ~84,700 reports ≈ one every 6 minutes).</li>
+      <li>OAIC — Notifiable Data Breaches scheme (record notifications: 1,205 in 2025; 1,113 in 2024).</li>
+      <li>Medibank, Optus, Latitude, MediSecure breach details — reported by <a href="https://upguard.com/blog/biggest-data-breaches-australia">UpGuard</a>, <a href="https://www.theguardian.com/australia-news">The Guardian</a>, <a href="https://www.cpomagazine.com/">CPO Magazine</a>, <a href="https://therecord.media/">The Record</a>, and company disclosures to the ASX.</li>
+    </ul>
+  </div>
+
+  <p class="cta">Don't wait to find your gap the way these businesses did. <a href="what-we-scan.html">See what we scan</a> · <a href="pricing.html">Get assessed from $590</a></p>
+  <p class="foot">SentinelID · Authorised testing only · Security scores are point-in-time measures of observed exposure and do not guarantee against breach.</p>
+</main>
+
+</body>
+</html>
