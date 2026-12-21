@@ -69,6 +69,29 @@ expired.badssl.com) — no consent needed because these exist for scanning pract
   consent file ONLY when written authorization covers all subdomains. Each subdomain
   found via crt.sh then gets the full passive suite (reachability, cert, TLS versions,
   headers), capped at 12, rate-limited.
+- **Anti-bot challenge handling** (v3.1): sites behind a JavaScript anti-bot challenge
+  (Cloudflare-family "One moment, please…" interstitial) are detected by body
+  fingerprint. Header, exposure and compliance checks are suppressed/annotated instead
+  of producing a wall of false findings — a challenge page answers every path with
+  HTTP 200, which previously read as "exposed wp-config.php" criticals.
+- **Uniform catch-all guard**: exposure probes whose normalized body (nonces + echoed
+  path stripped) matches the root page are treated as soft-404/challenge catch-alls,
+  not real file leaks.
+- **Reachability hardening**: up to 3 HTTPS attempts with backoff; if TLS negotiates
+  but HTTP stalls (rate-limit/anti-bot), the finding is "up but refused/stalled HTTP
+  assessment" (medium) — never a false "Target unreachable" critical.
+
+## Email-auth domain rule
+
+SPF/DMARC/DKIM lookups run against the **registrable apex**, never the `www.` hostname
+(records live on the apex; checking `www.` yields false "missing" findings).
+
+## Scan etiquette with anti-bot edges
+
+Some hosts (CDN challenge modes, hosting-provider WAFs) throttle or block repeated
+automated requests — even at the TLS layer after several runs. Space scan attempts
+out, whitelist the scanner IP/UA for the assessment window when a client runs one,
+and never re-run back-to-back several times in minutes.
 
 ## Continuous monitoring (`monitor.py`)
 

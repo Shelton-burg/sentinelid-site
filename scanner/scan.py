@@ -12,7 +12,7 @@ Usage:
 
 Produces: results/<slug>/<timestamp>/scan.json + report.html (branded deliverable).
 """
-import argparse, json, re, socket, ssl, sys, time
+import argparse, hashlib, json, re, socket, ssl, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -92,6 +92,40 @@ def add_finding(findings, severity, category, family, title, asset, evidence, re
         "remediation": remediation,
     })
 
+# ----------------------------------------------------------------- anti-bot challenge guards
+# Some hosts sit behind a JavaScript anti-bot challenge (Cloudflare-family). Every path
+# returns the SAME ~12KB challenge interstitial with HTTP 200, which used to produce
+# a wall of false "exposed file" criticals and fake header/compliance findings.
+# Detected by body fingerprint; file probes compare NORMALIZED body hashes against the
+# root page (per-request nonces are stripped first, or no two responses would ever match).
+CHALLENGE_MARKERS = (
+    "one moment, please", "being verified", "checking your browser",
+    "verify you are human", "enable javascript", "just a moment",
+)
+
+def _challenge_page(r):
+    """True if the response body looks like an anti-bot JS challenge interstitial."""
+    t = (r.text or "")
+    if not t:
+        return False
+    low = t[:8000].lower()
+    m = re.search(r"<title>([^<]*)</title>", t, re.I)
+    title = (m.group(1) if m else "").lower().strip()
+    if any(k in low for k in CHALLENGE_MARKERS):
+        return True
+    return title in ("one moment, please...", "just a moment...", "attention required")
+
+def _normalize_body(content, strip_path=None):
+    """Strip per-request randomness (nonces, URL echoes) so catch-all/challenge pages hash equal."""
+    s = (content or b"").decode("utf-8", "ignore")
+    s = re.sub(r"nonce\s*=\s*[\"'][^\"']*[\"']", "nonce=''", s)
+    s = re.sub(r"'nonce-[^']*'", "'nonce-x'", s)
+    if strip_path:
+        # challenge/catch-all pages often embed the requested path — strip it
+        # so the same template hashes identically across probe paths.
+        s = s.replace(strip_path, "")
+    return s.encode("utf-8", "ignore")
+
 # ----------------------------------------------------------------- checks
 def _openssl_handshake(host, ver_flag):
     import shutil, subprocess
@@ -119,15 +153,22 @@ def classify_https_failure(host):
     return None
 
 def check_reachability(host):
-    """Try HTTPS then HTTP. Returns dict describing the site's primary scheme."""
+    """Try HTTPS then HTTP. Returns dict describing the site's primary scheme.
+    Retries with backoff: a single stalled/flaky response must not classify a
+    live site as unreachable (rate-limits and anti-bot edges stall app-layer
+    responses while TCP/TLS still work)."""
     res = {"https_ok": False, "http_ok": False, "redirects_to_https": False,
-           "primary": None, "tls_error": None}
-    r = http_get(f"https://{host}/")
-    if r is not None:
-        res["https_ok"] = True
-        res["primary"] = "https"
-    else:
-        # distinguish TLS failure from other failure via raw handshake
+           "primary": None, "tls_error": None, "tls_reachable": False}
+    for attempt in range(3):
+        r = http_get(f"https://{host}/")
+        if r is not None:
+            res["https_ok"] = True
+            res["primary"] = "https"
+            break
+        if attempt < 2:
+            time.sleep(3.0 + attempt * 3.0)
+    if not res["https_ok"]:
+        # distinguish TLS failure from app-layer stall via raw handshake
         try:
             ctx = ssl.create_default_context()
             ctx.check_hostname = False
@@ -135,19 +176,25 @@ def check_reachability(host):
             with socket.create_connection((host, 443), timeout=8) as s:
                 with ctx.wrap_socket(s, server_hostname=host):
                     pass  # handshake alone is the test — do NOT wait for app data
+            # TLS negotiated fine → the site is UP; HTTP just stalled/refused us.
+            res["tls_reachable"] = True
             res["tls_error"] = "tls_handshake_failed"
         except Exception as e:
             res["tls_error"] = str(e)[:120]
-    r = http_get(f"http://{host}/")
-    if r is not None:
-        res["http_ok"] = True
-        if res["primary"] is None:
-            res["primary"] = "http"
-        # redirect to https?
-        if r.status_code in (301, 302, 307, 308):
-            loc = r.headers.get("Location", "")
-            if loc.lower().startswith("https://"):
-                res["redirects_to_https"] = True
+    for attempt in range(2):
+        r = http_get(f"http://{host}/")
+        if r is not None:
+            res["http_ok"] = True
+            if res["primary"] is None:
+                res["primary"] = "http"
+            # redirect to https?
+            if r.status_code in (301, 302, 307, 308):
+                loc = r.headers.get("Location", "")
+                if loc.lower().startswith("https://"):
+                    res["redirects_to_https"] = True
+            break
+        if attempt < 1:
+            time.sleep(3.0)
     return res
 
 def _raw_capture(host, ctx):
@@ -317,9 +364,38 @@ def check_cipher_suite(host):
         out["forward_secret"] = bool(re.search(r"(?i)(ECDHE|DHE)", text))
     return out
 
+def _fetch_not_challenged(base_https, base_http, tries=3):
+    """Fetch the homepage, retrying briefly past an intermittent anti-bot edge.
+    Returns (response, was_challenged_at_all). If every attempt lands on the
+    challenge interstitial, returns the LAST response (still a challenge page)
+    so callers can report the block honestly."""
+    seen_challenge = False
+    last = None
+    for i in range(tries):
+        r = http_get(f"{base_https}/") or http_get(f"{base_http}/")
+        if r is None:
+            return None, seen_challenge
+        last = r
+        if _challenge_page(r):
+            seen_challenge = True
+            time.sleep(4.0)
+            continue
+        return r, seen_challenge
+    return last, seen_challenge
+
 def check_headers(host, find):
-    r = http_get(f"https://{host}/") or http_get(f"http://{host}/")
+    r, saw_challenge = _fetch_not_challenged(f"https://{host}", f"http://{host}")
     if r is None:
+        return
+    if _challenge_page(r):
+        add_finding(find, "info", "disclosure", "challenge",
+                    "Anti-bot challenge layer — security headers not assessable",
+                    host,
+                    "Homepage is served behind a JavaScript anti-bot challenge interstitial. "
+                    "Header checks were suppressed: headers observed belong to the challenge "
+                    "layer, not the application behind it.",
+                    "Whitelist the scanner (IP/UA) for the assessment window, or accept that "
+                    "header checks require a JS-capable/manual review.")
         return
     h = r.headers
     def has(k): return k.lower() in {x.lower() for x in h}
@@ -418,7 +494,7 @@ def check_headers(host, find):
 
 def check_exposures(host, find):
     base_https, base_http = f"https://{host}", f"http://{host}"
-    r0 = http_get(f"{base_https}/") or http_get(f"{base_http}/")
+    r0, saw_challenge = _fetch_not_challenged(base_https, base_http)
     if r0 is None:
         return
     # directory listing heuristic on '/'
@@ -434,10 +510,32 @@ def check_exposures(host, find):
                     "No security.txt", host,
                     "No /.well-known/security.txt (or not reachable over HTTPS).",
                     "Publish security.txt with a security contact — researchers then report to you first.")
+    # uniform-body guard: a challenge wall / soft-404 catch-all serves the SAME page
+    # for every path. If a probe returns the root body (after nonce normalization),
+    # it is NOT a real file — skip it. This prevents the false-critical storm that
+    # hit every path behind a JS anti-bot challenge (each ~12KB → '>400 bytes' = critical).
+    root_sig = hashlib.sha256(_normalize_body(r0.content)).hexdigest()
+    if _challenge_page(r0):
+        add_finding(find, "info", "disclosure", "challenge",
+                    "Anti-bot challenge layer — exposure probes inconclusive",
+                    host,
+                    "Every path is served by a JavaScript anti-bot challenge interstitial, "
+                    "so exposed-file probes return the same catch-all page. File-exposure "
+                    "findings were suppressed for this scan.",
+                    "Whitelist the scanner for the assessment window, or review the web-root "
+                    "contents directly with the host.")
+    uniform = 0
     for path in EXPOSURE_PATHS:
         time.sleep(DELAY)
         r = http_get(f"{base_https}{path}") or http_get(f"{base_http}{path}")
         if r is None or r.status_code != 200:
+            continue
+        if _challenge_page(r):
+            # probe hit the anti-bot interstitial — not the application
+            uniform += 1
+            continue
+        if hashlib.sha256(_normalize_body(r.content, strip_path=path)).hexdigest() == root_sig:
+            uniform += 1
             continue
         body_head = (r.text or "")[:300]
         looks_real = not any(marker in body_head.lower() for marker in
@@ -445,7 +543,9 @@ def check_exposures(host, find):
         if path in ("/.git/config", "/.env", "/.aws/credentials", "/config.php",
                     "/wp-config.php", "/wp-config.php.bak", "/wp-config.php.save",
                     "/backup.sql", "/backup.zip", "/backup.tar.gz", "/db.sql"):
-            if looks_real or len(r.content) > 400:
+            # NOTE: body must DIFFER from the root catch-all (guard above) AND look
+            # like a real file dump — a 12KB HTML page no longer counts as a leak.
+            if looks_real and len(r.content) > 40:
                 add_finding(find, "critical", "exposure", "secrets",
                             f"Exposed sensitive file: {path}",
                             f"{host}{path}",
@@ -471,6 +571,14 @@ def check_exposures(host, find):
                         f"Config/system file reachable: {path}",
                         f"{host}{path}", "HTTP 200.",
                         "Block access to dot-files and config files.")
+    if uniform >= 5 and not _challenge_page(r0):
+        add_finding(find, "info", "exposure", "catchall",
+                    "Uniform catch-all responses on probe paths",
+                    host,
+                    f"{uniform}/{len(EXPOSURE_PATHS)} exposure probes returned the identical "
+                    "root page — a soft-404 catch-all (e.g. SPA fallback). File-exposure "
+                    "checks are inconclusive.",
+                    "Serve real 404s for missing paths and review web-root contents directly.")
     # software fingerprinting on the homepage
     body = r0.text or ""
     m = re.search(r"jquery[^\"']*?(\d+\.\d+\.\d+)", body, re.I)
@@ -489,6 +597,10 @@ def check_exposures(host, find):
 
 def check_email(host, find):
     domain = host
+    # Email-auth records (SPF/DMARC/DKIM) live on the registrable apex, not the
+    # www hostname — looking them up under www.* yields false "missing" findings.
+    if domain.lower().startswith("www."):
+        domain = domain[4:]
     if not HAS_DNS:
         add_finding(find, "info", "email", "dns", "DNS checks skipped (dnspython unavailable)",
                     domain, "", "")
@@ -662,8 +774,17 @@ def check_privacy_compliance(host, find):
     """Privacy-policy / legal-presence checks — scan-able signals, NOT legal advice.
     These surface the compliance surface an SMB is exposed on after a breach."""
     base_https, base_http = f"https://{host}", f"http://{host}"
-    r = http_get(f"{base_https}/") or http_get(f"{base_http}/")
+    r, saw_challenge = _fetch_not_challenged(base_https, base_http)
     if r is None:
+        return
+    if _challenge_page(r):
+        add_finding(find, "info", "compliance", "challenge",
+                    "Anti-bot challenge layer — compliance pages not assessable",
+                    host,
+                    "Privacy/terms pages could not be checked: every path is served by a "
+                    "JavaScript anti-bot challenge interstitial.",
+                    "Whitelist the scanner for the assessment window, or review the policy "
+                    "pages manually in a browser.")
         return
     body = r.text or ""
     # 1. privacy-linked pages discovery (common paths)
@@ -816,6 +937,15 @@ def scan_target(consent):
                             f"HTTPS unreachable — {reason}", host,
                             "Connection verified against the server directly.",
                             "Upgrade the server to TLS 1.2+ with a valid, modern certificate chain.")
+            elif reach.get("tls_reachable"):
+                add_finding(results, "medium", "reachability", "throttled",
+                            "Site is up but refused/stalled HTTP assessment",
+                            host,
+                            "TLS negotiates correctly but HTTP requests were refused "
+                            "or stalled — typical of rate-limiting or an anti-bot edge "
+                            "responding to repeated scans.",
+                            "Re-scan after a cool-down; if the site blocks automated "
+                            "assessment, whitelist the scanner for the assessment window.")
             else:
                 add_finding(results, "critical", "reachability", "unreachable",
                             "Target unreachable", host, "Neither HTTP nor HTTPS responded.",
