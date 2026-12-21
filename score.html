@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SentinelID — Test Your Security Score</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta name="description" content="Enter your website, confirm you own it, and get an instant indicative security score and your top findings — free. Then unlock the full 14-layer assessment.">
 <style>
 :root{
@@ -46,11 +47,12 @@ label.own input{margin-top:3px; width:auto;}
 .sev{flex:0 0 64px; font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; padding:3px 0; border-radius:5px; text-align:center;}
 .sev-critical{background:rgba(224,85,85,.2); color:#ff8a8a;}
 .sev-high{background:rgba(224,85,85,.2); color:#ff8a8a;}
+.sev-medium{background:rgba(232,161,60,.18); color:var(--amber);}
 .sev-low{background:rgba(62,207,142,.15); color:var(--green);}
 .finding h4{font-size:14px; margin-bottom:2px;}
 .finding p{font-size:13px; color:var(--text-2);}
 .finding .fix{font-size:12px; color:var(--accent); margin-top:3px;}
-.upsell{background:var(--panel); border:1px solid var(--accent); border-radius:14px; padding:24px 26px; margin-top:6px;}
+.upsell{background:var(--panel); border:1px solid var(--accent); border-radius:14px; padding:24px 26px; margin-top:20px; margin-bottom:24px;}
 .upsell h2{font-size:17px; margin-bottom:8px;}
 .upsell p{font-size:14px; color:var(--text-2); margin-bottom:12px;}
 .upsell ul{list-style:none; margin-bottom:14px;}
@@ -106,6 +108,7 @@ label.own input{margin-top:3px; width:auto;}
 
   <div id="result" style="display:none;">
     <div class="card score-card">
+      <div class="score-sub" id="scoreFor" style="margin-bottom:6px"></div>
       <div class="score-num" id="scoreNum">—</div>
       <div class="score-band" id="scoreBand">—</div>
       <div class="score-sub">Indicative score — a fast snapshot, not the full assessment.</div>
@@ -141,7 +144,7 @@ function bandClass(b) {
   return b === "Critical" ? "band-critical" : b === "At risk" ? "band-risk" : "band-hardened";
 }
 function sevClass(s) {
-  return s === "critical" || s === "high" ? "sev-high" : "sev-low";
+  return s === "critical" || s === "high" ? "sev-high" : s === "medium" ? "sev-medium" : "sev-low";
 }
 
 document.getElementById("f").addEventListener("submit", async (e) => {
@@ -170,6 +173,7 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     }
 
     document.getElementById("scoreNum").textContent = j.score;
+    document.getElementById("scoreFor").textContent = "Results for " + (j.host || domain);
     const band = document.getElementById("scoreBand");
     band.textContent = j.band;
     band.className = "score-band " + bandClass(j.band);
