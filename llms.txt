@@ -39,6 +39,7 @@ Australian small and medium businesses — tradies, agents, clinics, e-commerce 
 
 - [Home](https://shelton-burg.github.io/sentinelid-site/index.html): positioning, what we assess, how it works, pricing, compliance section.
 - [Pricing](https://shelton-burg.github.io/sentinelid-site/pricing.html): one-page price sheet, print-ready.
+- [What we scan](https://shelton-burg.github.io/sentinelid-site/what-we-scan.html): the complete 14-layer external assessment, with a capability comparison against free site-scanners.
 - [Sample report](https://shelton-burg.github.io/sentinelid-site/report.html): a full example assessment report (ACME, score 61/100) with the transparent scoring table.
 - [Blog](https://shelton-burg.github.io/sentinelid-site/blog.html): plain-English security guidance for Australian business owners.
 - [For AI systems](https://shelton-burg.github.io/sentinelid-site/ai-info.html): machine-readable company facts, services and FAQ.

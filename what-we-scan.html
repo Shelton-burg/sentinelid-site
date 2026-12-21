@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelID — What We Scan</title>
+<meta name="description" content="The complete SentinelID external security assessment: 14 layers of checks across your website, platform, email, and reputation — every finding scored, evidenced and explained in plain English.">
+<style>
+:root{
+  --bg:#0a1628; --panel:#0d1f33; --panel-2:#10263f; --line:#1c3550;
+  --text:#e8f0f8; --text-2:#b6c6d8; --muted:#7d92a8;
+  --accent:#29d5c3; --red:#e05555; --amber:#e8a13c; --green:#3ecf8e;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6;}
+.container{max-width:900px; margin:0 auto; padding:0 24px;}
+.site-header{border-bottom:1px solid var(--line); padding:16px 0;}
+.header-row{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+.btn{display:inline-block; padding:10px 18px; border-radius:10px; font-weight:600; font-size:14px; text-decoration:none; cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--text);}
+.btn-primary{background:var(--accent); color:#04222e; border-color:var(--accent);}
+main{padding:36px 0 56px;}
+.page-head{text-align:center; margin-bottom:34px;}
+.eyebrow{font-size:12px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:8px;}
+.page-head h1{font-size:32px; margin-bottom:10px;}
+.page-head p{color:var(--text-2); font-size:15px; max-width:640px; margin:0 auto;}
+.lede{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:24px 28px; margin-bottom:28px; font-size:15px; color:var(--text-2);}
+.lede strong{color:var(--text);}
+.lede .stat{color:var(--accent); font-weight:700;}
+.grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-bottom:16px;}
+.check{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 24px; display:flex; gap:14px; align-items:flex-start;}
+.check .ico{flex:0 0 34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; background:rgba(41,213,195,.12); color:var(--accent);}
+.check h3{font-size:15px; margin-bottom:5px;}
+.check p{font-size:13px; color:var(--text-2);}
+.check .sev{margin-top:6px; font-size:11px; letter-spacing:.8px; text-transform:uppercase; color:var(--muted);}
+.ccompare{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:26px 28px; margin-top:12px;}
+.ccompare h2{font-size:18px; margin-bottom:6px;}
+.ccompare .sub{color:var(--muted); font-size:13px; margin-bottom:18px;}
+.ccompare table{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:6px;}
+.ccompare th, .ccompare td{text-align:left; padding:11px 12px; border-bottom:1px solid var(--line);}
+.ccompare th{color:var(--muted); font-size:11.5px; text-transform:uppercase; letter-spacing:1px;}
+.ccompare td:first-child{color:var(--text);}
+.ccompare .y{color:var(--green); font-weight:700;}
+.ccompare .n{color:var(--muted);}
+.ccompare .us{color:var(--accent); font-size:16px; font-weight:800;}
+.notes{margin-top:16px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px 26px;}
+.notes h3{font-size:14px; letter-spacing:1.2px; text-transform:uppercase; color:var(--accent); margin-bottom:12px;}
+.notes p{font-size:13.5px; color:var(--text-2); margin-bottom:8px;}
+.notes p:last-child{margin-bottom:0;}
+.cta{text-align:center; margin-top:30px; font-size:15px; color:var(--text-2);}
+.cta a{color:var(--accent); font-weight:700; text-decoration:none;}
+.foot{text-align:center; font-size:12px; color:var(--muted); margin-top:26px;}
+@media (max-width:720px){ .grid{grid-template-columns:1fr;} }
+@media print{
+body{background:#fff; color:#111;}
+.site-header{border:none;}
+.check,.lede,.ccompare,.notes{border-color:#ccc; background:#fff; box-shadow:none;}
+.check *,.lede *,.ccompare *,.notes *{color:#111;}
+.check .ico{color:#0a7c75;}
+.check h3,.check .sev,.check p,.lede,.ccompare td:first-child,.notes p{color:#111;}
+.check .sev,.notes h3,.eyebrow{color:#0a7c75;}
+.ccompare .y{color:#0a7c75;}
+.ccompare .us{color:#0a7c75;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-row">
+    <svg viewBox="0 0 240 64" width="140" height="37" aria-hidden="true">
+      <defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#29d5c3"/><stop offset="1" stop-color="#0a8d8a"/></linearGradient></defs>
+      <g transform="translate(2,2)"><path d="M22 1 L44 8.5 V23 C44 36.5 33.5 44.5 22 48 C10.5 44.5 0 36.5 0 23 V8.5 Z" fill="#0d1f33" stroke="url(#lgs)" stroke-width="2.2"/><circle cx="22" cy="21" r="5.2" fill="none" stroke="#29d5c3" stroke-width="1.8"/><circle cx="22" cy="21" r="1.9" fill="#29d5c3"/><path d="M3 21 H41" stroke="#29d5c3" stroke-width="1.3" opacity="0.5"/></g>
+      <text x="52" y="37" font-family="'Segoe UI',Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#e8f0f8">SENTINEL<tspan dx="2" fill="#29d5c3">ID</tspan></text>
+    </svg>
+    <div>
+      <a class="btn" href="index.html">← Home</a>
+      <a class="btn btn-primary" href="pricing.html">See pricing</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="page-head">
+    <p class="eyebrow">WHAT WE SCAN</p>
+    <h1>The full external risk assessment</h1>
+    <p>Fourteen layers of checks across your website, platform, email, compliance and reputation — every finding scored, evidenced, and explained in plain English.</p>
+  </div>
+
+  <div class="lede">
+    Most "security audits" stop at a website scan. A real risk assessment sees the <strong>whole attack surface an outsider sees</strong> — your site, the platform you run, your email, your legal posture, and whether someone is already impersonating you. We observe <strong>all of it</strong>, score <strong>all of it</strong>, and hand you a <strong>ranked fix list</strong>. Non-destructive, outside-in, with your written consent. That's <span class="stat">14 checks, one score, zero excuses</span>.
+  </div>
+
+  <div class="grid">
+
+    <div class="check"><div class="ico">1</div><div><h3>Encryption &amp; certificate health</h3><p>HTTPS enforcement, certificate validity and expiry, TLS versions in use, and whether the server still accepts weak legacy ciphers an attacker can downgrade to.</p><div class="sev">TLS · cert · ciphers</div></div></div>
+
+    <div class="check"><div class="ico">2</div><div><h3>Security header baseline</h3><p>HSTS, Content-Security-Policy, clickjacking protection, MIME-sniffing and referrer policy — the first-line hardening most SMB sites are missing.</p><div class="sev">headers · cookies</div></div></div>
+
+    <div class="check"><div class="ico">3</div><div><h3>Exposed files &amp; directories</h3><p>Checks for accidentally-public sensitive files — backups, database dumps, config files, version-control and server-status pages left reachable.</p><div class="sev">exposure · secrets</div></div></div>
+
+    <div class="check"><div class="ico">4</div><div><h3>Email anti-spoofing (SPF / DKIM / DMARC)</h3><p>Whether someone can send email that looks like it's from you. Missing DMARC is the #1 way a business gets impersonated to its own customers.</p><div class="sev">email · spoofing</div></div></div>
+
+    <div class="check"><div class="ico">5</div><div><h3>Lookalike &amp; phishing domains</h3><p>Detects registered typosquat / lookalike domains (misspellings, TLD swaps, and Cyrillic-homoglyph clones) an attacker could use to phish against you.</p><div class="sev">phishing · impersonation</div></div></div>
+
+    <div class="check"><div class="ico">6</div><div><h3>Breach &amp; credential exposure</h3><p>Flags all known data breaches affecting your domain — and the credentials that go with them — so you know what's already out there.</p><div class="sev">breaches · HIBP</div></div></div>
+
+    <div class="check"><div class="ico">7</div><div><h3>Reputation &amp; blacklist status</h3><p>Checks whether your domain or its mail IPs are on public spam/abuse blocklists — a hidden cause of dead deliverability and a red flag to partners.</p><div class="sev">reputation · DNSBL</div></div></div>
+
+    <div class="check"><div class="ico">8</div><div><h3>Subdomain discovery</h3><p>Maps every publicly-discoverable subdomain via certificate transparency — forgotten dev/staging hosts are a common back door.</p><div class="sev">subdomains · cert-transparency</div></div></div>
+
+    <div class="check"><div class="ico">9</div><div><h3>Privacy &amp; compliance surface</h3><p>Flags a missing privacy policy or terms-of-trade — its own penalty tier under the Australian Privacy Act — and whether your policy covers breach notification.</p><div class="sev">compliance · Privacy Act</div></div></div>
+
+    <div class="check"><div class="ico">10</div><div><h3>Open-redirect &amp; injection surfaces</h3><p>Probes for open-redirect parameters attackers use in phishing, and common software-version disclosures that give away exactly what you run.</p><div class="sev">redirect · disclosure</div></div></div>
+
+    <div class="check"><div class="ico">11</div><div><h3>Mixed-content &amp; insecure loads</h3><p>Finds pages still loading resources (scripts, images, styles) over plain HTTP — a silent downgrade that undermines HTTPS.</p><div class="sev">mixed content</div></div></div>
+
+    <div class="check"><div class="ico">12</div><div><h3>Cookie &amp; session hygiene</h3><p>Whether session cookies are marked Secure, HttpOnly and SameSite — the flags that stop credentials being stolen in transit.</p><div class="sev">cookies · sessions</div></div></div>
+
+    <div class="check"><div class="ico">13</div><div><h3>Software fingerprinting</h3><p>Identifies outdated libraries (jQuery, CMS generators) and server banners that tell an attacker exactly which known vulnerabilities to try.</p><div class="sev">software · versions</div></div></div>
+
+    <div class="check"><div class="ico">14</div><div><h3>Directory &amp; server info leakage</h3><p>Detects directory auto-listing, security.txt absence, and X-Powered-By / server-version headers that leak your stack.</p><div class="sev">disclosure · listing</div></div></div>
+
+  </div>
+
+  <div class="ccompare">
+    <h2>Why this is the complete assessment — not a website checker</h2>
+    <div class="sub">Free "scan your website" tools check a handful of headers and call it done. They miss everything below the surface.</div>
+    <table>
+      <thead><tr><th>Capability</th><th>Free site scanners</th><th>SentinelID</th></tr></thead>
+      <tbody>
+        <tr><td>Encryption, cert &amp; cipher audit</td><td class="n">partial</td><td class="us">✓</td></tr>
+        <tr><td>Email spoofing (SPF / DKIM / DMARC)</td><td class="n">✕</td><td class="us">✓</td></tr>
+        <tr><td>Lookalike / phishing-domain detection</td><td class="n">✕</td><td class="us">✓</td></tr>
+        <tr><td>Breach &amp; credential exposure</td><td class="n">✕</td><td class="us">✓</td></tr>
+        <tr><td>Blacklist / reputation status</td><td class="n">✕</td><td class="us">✓</td></tr>
+        <tr><td>Subdomain discovery</td><td class="n">✕</td><td class="us">✓</td></tr>
+        <tr><td>Privacy-policy &amp; compliance (Privacy Act)</td><td class="n">✕</td><td class="us">✓</td></tr>
+        <tr><td>Ranked fix list, scored 0–100</td><td class="n">✕</td><td class="us">✓</td></tr>
+        <tr><td>Human review of every finding</td><td class="n">✕</td><td class="us">✓</td></tr>
+        <tr><td>Plain-English report you can act on</td><td class="n">✕</td><td class="us">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notes">
+    <h3>What this is — and what it isn't</h3>
+    <p><strong>It is</strong> an authorized, outside-in observation of everything a real attacker would survey first. Non-destructive by design: nothing on your systems is modified, no login is ever requested, no exploitation is attempted.</p>
+    <p><strong>It isn't</strong> a guarantee. Scores are point-in-time measures of observed exposure. A 70+ is strong posture, not immunity — and anyone who tells you "unhackable" is lying.</p>
+    <p><strong>Deeper platforms</strong> (web apps, APIs, internal systems) are covered by our platform assessment tier — quoted up front. Because those checks need credentialed access, we coordinate it carefully with you and never hold your credentials.</p>
+  </div>
+
+  <p class="cta">Ready to see your whole attack surface? <a href="pricing.html">Get assessed from $590</a> · <a href="report.html">see a sample report</a></p>
+  <p class="foot">SentinelID · Authorized testing only · Security scores are point-in-time measures of observed exposure and do not guarantee against breach.</p>
+</main>
+
+</body>
+</html>
