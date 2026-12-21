@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You've been hacked — the first hour, in plain English — SentinelID</title>
+<meta name="description" content="A business owner's first-response checklist for a cyber attack: what to do in the first hour, what not to do, who to call, and your Australian reporting obligations.">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"You've been hacked — the first hour, in plain English","description":"A business owner's first-response checklist for a cyber attack: what to do in the first hour, what not to do, who to call, and your Australian reporting obligations.","datePublished":"2026-12-21","dateModified":"2026-12-21","author":{"@type":"Organization","name":"SentinelID","url":"https://shelton-burg.github.io/sentinelid-site/"},"publisher":{"@type":"Organization","name":"SentinelID"},"mainEntityOfPage":"https://shelton-burg.github.io/sentinelid-site/blog/youve-been-hacked-first-response.html"}
+</script>
+<style>
+.article{max-width:760px;margin:0 auto;padding:40px 0 80px;}
+.article .meta{font-size:12.5px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:10px;}
+.article h1{font-size:32px;line-height:1.2;margin-bottom:10px;}
+.article .byline{color:var(--muted);font-size:13.5px;margin-bottom:34px;}
+.article h2{font-size:21px;margin:34px 0 12px;color:var(--accent);}
+.article p{color:var(--text-2);font-size:15.5px;line-height:1.7;margin-bottom:14px;}
+.article ol,.article ul{margin:0 0 16px 22px;display:grid;gap:14px;}
+.article li{color:var(--text-2);font-size:15px;line-height:1.6;}
+.article li strong{color:var(--text);}
+.answer{background:var(--panel);border-left:3px solid var(--accent);border-radius:10px;padding:16px 20px;margin:0 0 18px;}
+.answer p{font-size:15px;margin:0;}
+.urgent{background:var(--panel);border:1px solid var(--red);border-radius:12px;padding:18px 22px;margin:26px 0;}
+.urgent p{font-size:15px;margin-bottom:8px;}
+.urgent p:last-child{margin-bottom:0;}
+.urgent a{color:var(--accent);}
+.callout{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:26px 0;}
+.callout h2{margin-top:0;font-size:19px;}
+.callout p{font-size:14.5px;}
+.callout a{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">
+        <svg viewBox="0 0 240 64" width="150" height="40" aria-hidden="true">
+          <defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#29d5c3"/><stop offset="1" stop-color="#0a8d8a"/></linearGradient></defs>
+          <g transform="translate(2,2)"><path d="M22 1 L44 8.5 V23 C44 36.5 33.5 44.5 22 48 C10.5 44.5 0 36.5 0 23 V8.5 Z" fill="#0d1f33" stroke="url(#lgs)" stroke-width="2.2"/><circle cx="22" cy="21" r="5.2" fill="none" stroke="#29d5c3" stroke-width="1.8"/><circle cx="22" cy="21" r="1.9" fill="#29d5c3"/><path d="M3 21 H41" stroke="#29d5c3" stroke-width="1.3" opacity="0.5"/></g>
+          <text x="52" y="37" font-family="'Segoe UI',Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#e8f0f8">SENTINEL<tspan dx="2" fill="#29d5c3">ID</tspan></text>
+        </svg>
+      </span>
+    </a>
+    <a class="btn btn-ghost" href="../blog.html">← All articles</a>
+  </div>
+</header>
+
+<main class="container article">
+  <div class="meta">Incident response · 4 min read</div>
+  <h1>You've been hacked — the first hour, in plain English</h1>
+  <p class="byline">By the SentinelID team · December 2026</p>
+
+  <div class="answer">
+    <p><strong>Direct answer:</strong> disconnect the affected machine from the internet (but don't turn it off), isolate it, change critical passwords from a clean device, and call the free 24/7 Australian Cyber Security Hotline on 1300 CYBER1 (1300 292 371). Report at cyber.gov.au/report. Don't delete anything and don't pay a ransom before you've had advice.</p>
+  </div>
+
+  <p>Nobody plans to be the one who gets breached. But when it happens, the first hour decides whether it's an expensive week or a business-ending year. This is the same list we put in every SentinelID report — so our clients have it in the drawer already when the worst happens.</p>
+
+  <h2>The golden hour: do this first</h2>
+  <ol>
+    <li><strong>Isolate the affected systems.</strong> Take compromised computers, servers or accounts off your network. Change nothing else yet.</li>
+    <li><strong>Preserve evidence.</strong> Don't delete files, don't "clean up", don't reinstall. Criminals cover their tracks — leave yours intact for the experts.</li>
+    <li><strong>Change critical passwords from a clean device.</strong> Email, banking, cloud admin, and your domain/DNS accounts — using a computer you trust is unaffected. Never reset from the compromised machine.</li>
+    <li><strong>Call the right people, in this order:</strong> 1300 CYBER1 → your cyber insurer → your IT provider or MSP → your bank.</li>
+    <li><strong>Write down what you know.</strong> When did it start? What looked unusual? Who clicked what? The timeline is gold to an investigator — and hard to recall later.</li>
+  </ol>
+
+  <h2>The mistakes that make it worse</h2>
+  <ul>
+    <li><strong>Turning off the affected machine</strong> — powering down destroys the forensic evidence you need.</li>
+    <li><strong>Paying the ransom immediately</strong> — it may ultimately be necessary, but it's not the first option, and it may be reportable to the government. Get advice first.</li>
+    <li><strong>Deleting or "fixing" things</strong> — reinstalling or restoring over the top destroys the trail.</li>
+    <li><strong>Telling customers before you know what happened</strong> — accuracy first, panic never. (Legal notification is separate — see below.)</li>
+    <li><strong>Reusing the same passwords</strong> — the breach travels with you.</li>
+  </ul>
+
+  <h2>Are you legally required to report it?</h2>
+  <p>Whether you <em>must</em> act has nothing to do with how big you feel — it's the law:</p>
+  <ul>
+    <li><strong>All businesses:</strong> report cybercrime through <a href="https://cyber.gov.au/report">ReportCyber</a> or 1300 CYBER1. Not mandatory for everyone, but free and confidential — and it protects you.</li>
+    <li><strong>Privacy Act–covered businesses</strong> (over $3M turnover, health providers of any size, TFN holders, or those trading in personal information): an <strong>eligible data breach</strong> must be notified to the <strong>OAIC</strong> and affected people <strong>as soon as practicable</strong>. Health providers have this duty regardless of size.</li>
+    <li><strong>Ransomware payments:</strong> from 30 May 2025, entities over $3M turnover must report ransom payments to the ASD within 72 hours.</li>
+    <li><strong>Your insurer</strong> has its own contract terms — missing their timeframe can void cover.</li>
+  </ul>
+
+  <div class="urgent">
+    <p><strong>Right-now list:</strong> 1300 CYBER1 (1300 292 371) · cyber.gov.au/report · idcare.org (1800 595 160) · scamwatch.gov.au</p>
+    <p>General information, not legal advice. For your specific obligations, talk to your lawyer or the OAIC. <a href="../breach-response.html">The full free guide →</a></p>
+  </div>
+
+  <h2>After the dust settles</h2>
+  <p>Once the incident is contained, the question that matters is <em>how did they get in — and where else did they get in?</em> That's what an external assessment answers: it maps the same attack surface a hacker scans and scores every finding with a plain-English fix. The re-test then proves the fixes actually worked — the before-and-after your insurer wants to see.</p>
+
+  <div class="callout">
+    <h2>Be ready before it happens</h2>
+    <p>An assessment finds the doors before an attacker does. <a href="../pricing.html">Get assessed from $590 →</a> · <a href="../breach-response.html">Read the full free guide →</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <div class="footer-legal">
+      <p>SentinelID · Authorised testing only. Assesses client-owned assets with written consent.</p>
+      <p>Security scores are point-in-time measures of observed exposure and do not guarantee against breach.</p>
+      <p><a href="../privacy.html" style="color:var(--accent)">Privacy Policy</a> · <a href="../terms.html" style="color:var(--accent)">Terms of Service</a> · © 2026 SentinelID. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

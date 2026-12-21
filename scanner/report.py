@@ -249,6 +249,11 @@ def render_report(data):
       <ul class="roadmap">{roadmap(data)}</ul>
     </div>
 
+    <div class="report-section" style="background:var(--panel); border:1px solid var(--red); border-radius:12px; padding:20px 24px;">
+      <h2 style="color:var(--red); margin-top:0;">Keep this — if you're ever breached</h2>
+      <p>Every SentinelID report includes our free first-response guide. The short version: disconnect the affected machine from the internet (but don't turn it off), isolate it, change critical passwords from a clean device, and call the free 24/7 Australian Cyber Security Hotline on <strong>1300 CYBER1 (1300 292 371)</strong> — then report at cyber.gov.au/report. Full guide: <strong>sentinelid-site/breach-response.html</strong></p>
+    </div>
+
     <div class="report-section">
       <h2>Continuing</h2>
       <p>Security decays as you ship. A retest after your fixes confirms the score actually moved — and gives your insurer a before-and-after record. <strong>Retest assessment: $590.</strong> (Included with Assess + Retest and retainer engagements.)</p>

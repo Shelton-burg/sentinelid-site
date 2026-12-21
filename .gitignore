@@ -18,6 +18,7 @@ scanner/**/__pycache__/
 # of the public repo (it's internal, not customer-facing).
 legal/dmarc-fix-allplumbandgas.md
 legal/*.py
+legal/breach-response-guide.md
 
 # generic
 .DS_Store

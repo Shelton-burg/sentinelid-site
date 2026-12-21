@@ -42,6 +42,7 @@ Australian small and medium businesses — tradies, agents, clinics, e-commerce 
 - [What we scan](https://shelton-burg.github.io/sentinelid-site/what-we-scan.html): the complete 14-layer external assessment, with a capability comparison against free site-scanners.
 - [Case studies](https://shelton-burg.github.io/sentinelid-site/case-studies.html): real, sourced Australian breaches (Medibank, Optus, Latitude, MediSecure) with the fixable root cause behind each.
 - [Free instant check](https://shelton-burg.github.io/sentinelid-site/score.html): enter a domain + confirm ownership, get an indicative score and top findings instantly (lead-gen; full 14-layer assessment is the paid follow-up).
+- [You've been hacked — now what?](https://shelton-burg.github.io/sentinelid-site/breach-response.html): free, always-free first-response checklist — what to do in the first hour, what not to do, who to call (1300 CYBER1), and Australian reporting obligations. Also a bundled one-page PDF for paying clients.
 - [Sample report](https://shelton-burg.github.io/sentinelid-site/report.html): a full example assessment report (ACME, score 61/100) with the transparent scoring table.
 - [Blog](https://shelton-burg.github.io/sentinelid-site/blog.html): plain-English security guidance for Australian business owners.
 - [For AI systems](https://shelton-burg.github.io/sentinelid-site/ai-info.html): machine-readable company facts, services and FAQ.

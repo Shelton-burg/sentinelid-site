@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelID — You've Been Hacked. Now What?</title>
+<meta name="description" content="Free, plain-English first-response checklist for Australian business owners: what to do in the first hour after a breach, what not to do, who to call, and your legal reporting obligations.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#0a1628; --panel:#0d1f33; --panel-2:#10263f; --line:#1c3550;
+  --text:#e8f0f8; --text-2:#b6c6d8; --muted:#7d92a8;
+  --accent:#29d5c3; --red:#e05555; --amber:#e8a13c; --green:#3ecf8e;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6;}
+.container{max-width:820px; margin:0 auto; padding:0 24px;}
+.site-header{border-bottom:1px solid var(--line); padding:16px 0;}
+.header-row{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+.btn{display:inline-block; padding:10px 18px; border-radius:10px; font-weight:600; font-size:14px; text-decoration:none; cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--text);}
+.btn-primary{background:var(--accent); color:#04222e; border-color:var(--accent);}
+main{padding:34px 0 56px;}
+.page-head{text-align:center; margin-bottom:30px;}
+.eyebrow{font-size:12px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:8px;}
+.page-head h1{font-size:32px; margin-bottom:10px;}
+.page-head p{color:var(--text-2); font-size:15px; max-width:640px; margin:0 auto;}
+
+.urgent{background:linear-gradient(180deg,#2a1118,#1c0d13); border:1px solid var(--red); border-radius:14px; padding:24px 28px; margin-bottom:28px;}
+.urgent h2{color:var(--red); font-size:16px; letter-spacing:1px; text-transform:uppercase; margin-bottom:12px;}
+.urgent ol{margin-left:20px;}
+.urgent li{font-size:15px; color:var(--text); margin-bottom:10px;}
+.urgent a{color:var(--accent); font-weight:700; text-decoration:none;}
+.urgent .call{font-size:20px; font-weight:800; color:var(--accent); letter-spacing:.5px;}
+
+.block{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:24px 28px; margin-bottom:20px;}
+.block h2{font-size:19px; margin-bottom:14px; padding-left:14px; border-left:3px solid var(--accent);}
+.block h3{font-size:15px; color:var(--accent); margin:18px 0 8px;}
+.block ol,.block ul{margin-left:22px;}
+.block li{font-size:15px; color:var(--text-2); margin-bottom:10px;}
+.block li strong{color:var(--text);}
+.block p{font-size:15px; color:var(--text-2); margin-bottom:10px;}
+.dodont{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;}
+.dodont .do{border-top:3px solid var(--green);}
+.dodont .dont{border-top:3px solid var(--red);}
+.dodont h2{font-size:17px; margin-bottom:12px;}
+.dodont .do h2{color:var(--green);}
+.dodont .dont h2{color:var(--red);}
+.dodont li{font-size:14px; color:var(--text-2); margin-bottom:9px;}
+.dodont li strong{color:var(--text);}
+.dodont .do h2,.dodont .dont h2{border:none; padding-left:0;}
+.contacts{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px 28px; margin-bottom:20px;}
+.contacts h2{font-size:16px; color:var(--accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; font-size:14px;}
+.contacts a{display:block; color:var(--accent); font-weight:700; text-decoration:none; font-size:15px; margin-bottom:4px;}
+.contacts span{display:block; color:var(--text-2); font-size:13px; margin-bottom:14px;}
+.contacts span:last-child{margin-bottom:2px;}
+.disclaimer{font-size:12.5px; color:var(--muted); margin-top:8px; text-align:center;}
+.cta{text-align:center; margin-top:28px;}
+.cta .btn{margin:0 4px;}
+.foot{text-align:center; font-size:12px; color:var(--muted); margin-top:26px;}
+@media (max-width:640px){ .dodont{grid-template-columns:1fr;} }
+@media print{
+body{background:#fff; color:#111;}
+.site-header{border:none;}
+.block,.urgent,.contacts,.dodont div{border-color:#ccc; background:#fff; box-shadow:none;}
+.block h2,.block li,.block p,.urgent li,.dodont li,.contacts span{color:#111;}
+.block h2{border-left-color:#0a7c75;}
+.block h3,.urgent h2,.urgent .call,.contacts h2,.contacts a{color:#0a7c75;}
+.dodont .do{border-top-color:#0a7c75;}
+.dodont .dont{border-top-color:#b00020;}
+.dodont .do h2{color:#0a7c75;}
+.dodont .dont h2{color:#b00020;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-row">
+    <svg viewBox="0 0 240 64" width="140" height="37" aria-hidden="true">
+      <defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#29d5c3"/><stop offset="1" stop-color="#0a8d8a"/></linearGradient></defs>
+      <g transform="translate(2,2)"><path d="M22 1 L44 8.5 V23 C44 36.5 33.5 44.5 22 48 C10.5 44.5 0 36.5 0 23 V8.5 Z" fill="#0d1f33" stroke="url(#lgs)" stroke-width="2.2"/><circle cx="22" cy="21" r="5.2" fill="none" stroke="#29d5c3" stroke-width="1.8"/><circle cx="22" cy="21" r="1.9" fill="#29d5c3"/><path d="M3 21 H41" stroke="#29d5c3" stroke-width="1.3" opacity="0.5"/></g>
+      <text x="52" y="37" font-family="'Segoe UI',Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3" fill="#e8f0f8">SENTINEL<tspan dx="2" fill="#29d5c3">ID</tspan></text>
+    </svg>
+    <div>
+      <a class="btn" href="index.html">← Home</a>
+      <a class="btn btn-primary" href="score.html">Get your score</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="page-head">
+    <p class="eyebrow">FREE FIRST-RESPONSE GUIDE</p>
+    <h1>You've been hacked. Now what?</h1>
+    <p>The first hour after a breach is the difference between a contained incident and a catastrophe. This is what to do — and not to do — right now. Free, and it stays free.</p>
+  </div>
+
+  <div class="urgent">
+    <h2>⚠ If you're in the middle of it right now</h2>
+    <ol>
+      <li><strong>Disconnect the affected machine from the internet and Wi-Fi</strong> — but <strong>do not turn it off</strong>. A powered-on machine preserves the evidence an investigator needs.</li>
+      <li><strong>Isolate, don't destroy</strong> — unplug the network cable, disable Wi-Fi. Power down only if the machine is actively doing harm.</li>
+      <li>Call the free, 24/7 Australian Cyber Security Hotline: <span class="call">1300 CYBER1 (1300 292 371)</span> — and report at <a href="https://cyber.gov.au/report">cyber.gov.au/report</a>. You don't need to be certain it's an attack.</li>
+      <li>If customer personal data may be involved, see the legal-notification section below — there are timeframes.</li>
+    </ol>
+  </div>
+
+  <div class="block">
+    <h2>The golden hour — do this first</h2>
+    <ol>
+      <li><strong>Isolate the affected systems.</strong> Take compromised computers, servers or accounts off your network. Change nothing else yet.</li>
+      <li><strong>Preserve evidence.</strong> Don't delete files, don't "clean up", don't reinstall. Criminals cover their tracks — leave yours intact for the experts.</li>
+      <li><strong>Change critical passwords from a clean device.</strong> Email, banking, cloud admin, and your domain/DNS accounts — using a computer you trust is unaffected. Never reset from the compromised machine.</li>
+      <li><strong>Call the right people, in this order:</strong> 1300 CYBER1 → your cyber insurer (most policies have an incident line, and late reporting can void cover) → your IT provider or MSP → your bank.</li>
+      <li><strong>Write down what you know.</strong> When did it start? What looked unusual? Who clicked what? This timeline is gold to an investigator — and hard to recall later.</li>
+    </ol>
+  </div>
+
+  <div class="dodont">
+    <div class="block do">
+      <h2>✓ Do</h2>
+      <ul>
+        <li>Isolate affected systems from the network</li>
+        <li>Report early — free, confidential, and it protects you</li>
+        <li>Preserve evidence untouched</li>
+        <li>Call your insurer before bringing in outside responders</li>
+        <li>Notify your bank if payment data may be exposed</li>
+      </ul>
+    </div>
+    <div class="block dont">
+      <h2>✕ Don't</h2>
+      <ul>
+        <li>Turn off the affected machine — it destroys evidence</li>
+        <li>Pay a ransom immediately — get advice first</li>
+        <li>Delete or "fix" files — that's the trail</li>
+        <li>Tell customers before you know what actually happened</li>
+        <li>Reuse the same passwords anywhere else</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Are you legally required to notify?</h2>
+    <p>Whether you <strong>must</strong> act has nothing to do with how big you feel — it's the law:</p>
+    <ul>
+      <li><strong>All businesses:</strong> report cybercrime through <strong>ReportCyber</strong> (cyber.gov.au/report) or <strong>1300 CYBER1</strong>. Not mandatory for everyone, but strongly recommended — free and confidential.</li>
+      <li><strong>Privacy Act–covered businesses</strong> (over $3M turnover, health providers of any size, TFN holders, or those trading in personal information): an <strong>eligible data breach</strong> — personal information accessed, disclosed or lost without authorisation, likely to cause serious harm, and not preventable — <strong>must be notified to the OAIC</strong> (and affected people) <strong>as soon as practicable</strong>.</li>
+      <li><strong>Ransomware payments:</strong> from 30 May 2025, entities over $3M turnover must report ransom payments to the ASD within 72 hours. <a href="https://www.cyber.gov.au/">cyber.gov.au</a></li>
+      <li><strong>Your insurer's terms</strong> are contract, not just law — they often carry their own notification timeframes, and missing them can void cover.</li>
+    </ul>
+    <p style="margin-top:12px; font-size:13px; color:var(--muted);"><em>General information, not legal advice. For your specific obligations, talk to your lawyer or the OAIC.</em></p>
+  </div>
+
+  <div class="block">
+    <h2>After the dust settles — harden so it doesn't happen again</h2>
+    <p>Once the immediate incident is contained, the real question is <strong>how did they get in, and where else did they get in?</strong> That's the assessment:</p>
+    <ul>
+      <li><strong>External assessment</strong> — maps your whole attack surface, the same doors an attacker scans, every finding scored with a plain-English fix.</li>
+      <li><strong>Re-test</strong> — proves the fixes actually closed the gaps (the before → after your insurer wants to see).</li>
+      <li><strong>Continuous monitoring</strong> — catches the next attempt early, before it's a breach.</li>
+    </ul>
+  </div>
+
+  <div class="contacts">
+    <h2>Key contacts — save these</h2>
+    <a href="tel:1300292371">1300 CYBER1 (1300 292 371)</a><span>Australian Cyber Security Hotline — free incident advice, 24/7</span>
+    <a href="https://cyber.gov.au/report">cyber.gov.au/report</a><span>ReportCyber — report cybercrime and incidents</span>
+    <a href="https://www.oaic.gov.au/">oaic.gov.au</a><span>OAIC — notifiable data breaches (Privacy Act–covered businesses)</span>
+    <a href="https://www.idcare.org/">idcare.org · 1800 595 160</a><span>IDCARE — free identity and cyber support service</span>
+    <a href="https://www.scamwatch.gov.au/">scamwatch.gov.au</a><span>Scamwatch — report scams</span>
+  </div>
+
+  <div class="cta">
+    <a class="btn btn-primary" href="pricing.html">Get assessed from $590</a>
+    <a class="btn" href="what-we-scan.html">See what we scan</a>
+  </div>
+
+  <p class="disclaimer">SentinelID provides this as general guidance to get you oriented in the first minutes and to point you to the right authorities. We are an external-assessment service, not an incident-response or legal firm. For active incidents, always follow the ACSC's and your insurer's advice.</p>
+
+  <p class="foot">SentinelID · Authorised testing only · This guide is free and always will be.</p>
+</main>
+
+</body>
+</html>
